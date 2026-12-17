@@ -1,5 +1,7 @@
 package com.micah.aerwiar.entity;
 
+import com.micah.aerwiar.entity.fang.FangSquadronLeader;
+import com.micah.aerwiar.entity.fang.FangSpear;
 import com.micah.aerwiar.Aerwiar;
 import com.micah.aerwiar.entity.rockroach.GargonRockroach;
 import com.micah.aerwiar.entity.toothycow.ToothyCow;
@@ -36,6 +38,18 @@ public final class ModEntities {
             Aerwiar.ITEMS.register("gargon_rockroach_spawn_egg",
                     () -> new DeferredSpawnEggItem(GARGON_ROCKROACH, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<FangSquadronLeader>> FANG_SQUADRON_LEADER =
+            TYPES.register("fang_squadron_leader", id -> EntityType.Builder.of(FangSquadronLeader::new, MobCategory.MONSTER)
+                    .sized(1.2F, 2.85F).eyeHeight(2.55F).clientTrackingRange(10).updateInterval(2)
+                    .build(id.toString()));
+    public static final DeferredItem<DeferredSpawnEggItem> FANG_SQUADRON_LEADER_EGG =
+            Aerwiar.ITEMS.register("fang_squadron_leader_spawn_egg",
+                    () -> new DeferredSpawnEggItem(FANG_SQUADRON_LEADER, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<FangSpear>> FANG_SPEAR =
+            TYPES.register("fang_spear", id -> EntityType.Builder.<FangSpear>of(FangSpear::new, MobCategory.MISC)
+                    .sized(0.4F, 0.4F).clientTrackingRange(10).updateInterval(1).build(id.toString()));
+
     public static void register(IEventBus bus) {
         TYPES.register(bus);
         bus.addListener(ModEntities::attributes);
@@ -43,6 +57,7 @@ public final class ModEntities {
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {
+        event.put(FANG_SQUADRON_LEADER.get(), FangSquadronLeader.createAttributes().build());
         event.put(TOOTHY_COW.get(), ToothyCow.createAttributes().build());
         event.put(GARGON_ROCKROACH.get(), GargonRockroach.createAttributes().build());
     }

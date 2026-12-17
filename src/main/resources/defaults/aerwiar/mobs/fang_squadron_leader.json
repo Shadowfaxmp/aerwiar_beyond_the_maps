@@ -1,0 +1,17 @@
+{
+  "attributes": {
+    "max_health": 80,
+    "armor": 4,
+    "movement_speed": 0.29,
+    "knockback_resistance": 0.35,
+    "follow_range_blocks": 32
+  },
+  "behavior": { "target_players": true, "retaliate": true, "pursuit_speed_multiplier": 1.15 },
+  "attacks": {
+    "swipe": { "enabled": true, "damage": 9, "range_blocks": 3, "cooldown_ticks": 10 },
+    "combo": { "enabled": true, "damage": 6, "range_blocks": 3, "cooldown_ticks": 18 },
+    "lunge": { "enabled": true, "damage": 12, "range_blocks": 4.5, "cooldown_ticks": 16 },
+    "spear": { "enabled": true, "damage": 10, "range_blocks": 22, "cooldown_ticks": 35 },
+    "spear_speed_blocks_per_tick": 1.8
+  }
+}

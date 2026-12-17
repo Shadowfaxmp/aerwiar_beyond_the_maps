@@ -1,9 +1,12 @@
 {
+  "entity.aerwiar.fang_squadron_leader": "Fang Squadron Leader",
+  "item.aerwiar.fang_squadron_leader_spawn_egg": "Fang Squadron Leader Spawn Egg",
+  "entity.aerwiar.fang_spear": "Fang Spear",
   "entity.aerwiar.gargon_rockroach": "Gargon Rockroach",
   "item.aerwiar.gargon_rockroach_spawn_egg": "Gargon Rockroach Spawn Egg",
   "entity.aerwiar.toothy_cow": "Toothy Cow",
   "item.aerwiar.toothy_cow_spawn_egg": "Toothy Cow Spawn Egg",
-  "itemGroup.aerwiar": "Example Mod Tab",
+  "itemGroup.aerwiar": "Aerwiar",
   "block.aerwiar.example_block": "Example Block",
   "item.aerwiar.example_item": "Example Item",
 

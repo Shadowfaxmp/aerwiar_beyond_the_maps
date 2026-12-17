@@ -48,13 +48,14 @@ public class Aerwiar {
     public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", new Item.Properties().food(new FoodProperties.Builder()
             .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
 
-    // Creates a creative tab with the id "aerwiar:example_tab" for the example item, that is placed after the combat tab
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.aerwiar")) //The language key for the title of your CreativeModeTab
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> AERWIAR_TAB = CREATIVE_MODE_TABS.register("aerwiar_tab", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.aerwiar"))
             .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(() -> EXAMPLE_ITEM.get().getDefaultInstance())
+            .icon(() -> ModEntities.TOOTHY_COW_EGG.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
-                output.accept(EXAMPLE_ITEM.get());// Add the example item to the tab. For your own tabs, this method is preferred over the event
+                output.accept(ModEntities.TOOTHY_COW_EGG.get());
+                output.accept(ModEntities.GARGON_ROCKROACH_EGG.get());
+                output.accept(ModEntities.FANG_SQUADRON_LEADER_EGG.get());
             }).build());
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
@@ -77,6 +78,7 @@ public class Aerwiar {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(ModEntities.TOOTHY_COW_EGG);
             event.accept(ModEntities.GARGON_ROCKROACH_EGG);
+            event.accept(ModEntities.FANG_SQUADRON_LEADER_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(EXAMPLE_BLOCK_ITEM);

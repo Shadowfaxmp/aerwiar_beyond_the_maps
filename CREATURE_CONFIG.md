@@ -38,6 +38,12 @@ Edit `config/aerwiar/mobs/gargon_rockroach.json` and run `/aerwiar reload`. See 
 
 Reloading updates existing Rockroaches without respawning them. A spray already underway keeps its timing, range and effects until it finishes unless the attack is disabled. Reopen the world or restart the server for biome list or spawn group changes.
 
+## Fang Squadron Leader
+
+Rebuild and restart once to install the entity, then use `/summon aerwiar:fang_squadron_leader`. The leader has no natural spawn rules. Edit [the defaults](src/main/resources/defaults/aerwiar/mobs/fang_squadron_leader.json) through `config/aerwiar/mobs/fang_squadron_leader.json` and run `/aerwiar reload`. Existing leaders update without respawning or restarting. Active cooldowns keep their deadlines.
+
+On Normal, the leader has 80 health. Within 3 blocks it alternates a 9-point swipe with a three-hit combo dealing 6 points per hit. It lunges out to 4.5 blocks and throws a 10-point spear out to 22 blocks. Each attack has its own switch, damage, reach and recovery cooldown. The leader checks reach and visibility again at contact or release. Spears cannot be collected.
+
 ## Global difficulty
 
 NeoForge manages `config/aerwiar-server.toml`. A file at `<world>/serverconfig/aerwiar-server.toml` overrides it for that world. Set `preset` independently of Minecraft's difficulty. Only `preset = "CUSTOM"` uses the seven numeric settings in the file.

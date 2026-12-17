@@ -1,5 +1,6 @@
 package com.micah.aerwiar.config;
 
+import com.micah.aerwiar.entity.fang.FangConfig;
 import com.micah.aerwiar.Aerwiar;
 import com.micah.aerwiar.entity.rockroach.RockroachConfig;
 import com.micah.aerwiar.entity.toothycow.ToothyCowConfig;
@@ -26,6 +27,9 @@ public final class MobConfigs {
             register("toothy_cow", ToothyCowConfig.class);
     public static final MobConfigFile<RockroachConfig> GARGON_ROCKROACH =
             register("gargon_rockroach", RockroachConfig.class);
+
+    public static final MobConfigFile<FangConfig> FANG_SQUADRON_LEADER =
+            register("fang_squadron_leader", FangConfig.class);
 
     private static <T extends MobSettings> MobConfigFile<T> register(String id, Class<T> type) {
         var file = new MobConfigFile<>(id, type);

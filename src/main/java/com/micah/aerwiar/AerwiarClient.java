@@ -1,5 +1,7 @@
 package com.micah.aerwiar;
 
+import com.micah.aerwiar.entity.fang.client.FangRenderer;
+import com.micah.aerwiar.entity.fang.client.SpearRenderer;
 import com.micah.aerwiar.entity.ModEntities;
 import com.micah.aerwiar.entity.rockroach.client.RockroachRenderer;
 import com.micah.aerwiar.entity.toothycow.client.ToothyCowRenderer;
@@ -28,6 +30,8 @@ public class AerwiarClient {
 
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.FANG_SQUADRON_LEADER.get(), FangRenderer::new);
+        event.registerEntityRenderer(ModEntities.FANG_SPEAR.get(), SpearRenderer::new);
         event.registerEntityRenderer(ModEntities.TOOTHY_COW.get(), ToothyCowRenderer::new);
         event.registerEntityRenderer(ModEntities.GARGON_ROCKROACH.get(), RockroachRenderer::new);
     }
