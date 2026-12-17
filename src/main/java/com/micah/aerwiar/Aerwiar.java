@@ -76,6 +76,7 @@ public class Aerwiar {
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(ModEntities.TOOTHY_COW_EGG);
+            event.accept(ModEntities.GARGON_ROCKROACH_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(EXAMPLE_BLOCK_ITEM);

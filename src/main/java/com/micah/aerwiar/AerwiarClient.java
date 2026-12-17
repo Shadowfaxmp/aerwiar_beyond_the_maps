@@ -1,6 +1,7 @@
 package com.micah.aerwiar;
 
 import com.micah.aerwiar.entity.ModEntities;
+import com.micah.aerwiar.entity.rockroach.client.RockroachRenderer;
 import com.micah.aerwiar.entity.toothycow.client.ToothyCowRenderer;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.minecraft.client.Minecraft;
@@ -28,6 +29,7 @@ public class AerwiarClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.TOOTHY_COW.get(), ToothyCowRenderer::new);
+        event.registerEntityRenderer(ModEntities.GARGON_ROCKROACH.get(), RockroachRenderer::new);
     }
 
     @SubscribeEvent

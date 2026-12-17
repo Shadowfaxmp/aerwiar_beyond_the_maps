@@ -1,6 +1,7 @@
 package com.micah.aerwiar.entity;
 
 import com.micah.aerwiar.Aerwiar;
+import com.micah.aerwiar.entity.rockroach.GargonRockroach;
 import com.micah.aerwiar.entity.toothycow.ToothyCow;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -27,6 +28,14 @@ public final class ModEntities {
             Aerwiar.ITEMS.register("toothy_cow_spawn_egg",
                     () -> new DeferredSpawnEggItem(TOOTHY_COW, 0x533729, 0xE8D6AB, new Item.Properties()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<GargonRockroach>> GARGON_ROCKROACH =
+            TYPES.register("gargon_rockroach", id -> EntityType.Builder.of(GargonRockroach::new, MobCategory.MONSTER)
+                    .sized(1.45F, 1.5F).eyeHeight(0.85F).clientTrackingRange(10).updateInterval(2)
+                    .build(id.toString()));
+    public static final DeferredItem<DeferredSpawnEggItem> GARGON_ROCKROACH_EGG =
+            Aerwiar.ITEMS.register("gargon_rockroach_spawn_egg",
+                    () -> new DeferredSpawnEggItem(GARGON_ROCKROACH, 0x403A34, 0xB29D58, new Item.Properties()));
+
     public static void register(IEventBus bus) {
         TYPES.register(bus);
         bus.addListener(ModEntities::attributes);
@@ -35,11 +44,14 @@ public final class ModEntities {
 
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(TOOTHY_COW.get(), ToothyCow.createAttributes().build());
+        event.put(GARGON_ROCKROACH.get(), GargonRockroach.createAttributes().build());
     }
 
     private static void placements(RegisterSpawnPlacementsEvent event) {
         event.register(TOOTHY_COW.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ToothyCow::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(GARGON_ROCKROACH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                GargonRockroach::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private ModEntities() {}

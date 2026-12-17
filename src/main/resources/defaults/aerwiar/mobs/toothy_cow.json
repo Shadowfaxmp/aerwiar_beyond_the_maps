@@ -1,0 +1,147 @@
+{
+  "attributes": {
+    "max_health": 30.0,
+    "armor": 0.0,
+    "movement_speed": 0.22,
+    "knockback_resistance": 0.2,
+    "follow_range_blocks": 24.0
+  },
+  "behavior": {
+    "targeting": {
+      "players": true,
+      "other_mobs": true,
+      "retaliate": true,
+      "spontaneous": true,
+      "min_check_ticks": 160,
+      "max_check_ticks": 240,
+      "notice_range_blocks": 12.0,
+      "chance": 0.041666668,
+      "warning_ticks": 18,
+      "player_anger_ticks": 24000,
+      "reacquire_ticks": 10,
+      "player_pursuit_multiplier": 2.0,
+      "sprint_speed_multiplier": 1.05,
+      "unreachable_ticks": 200,
+      "unseen_ticks": 100,
+      "repath_ticks": 8,
+      "stalled_repath_ticks": 30
+    },
+    "herd": {
+      "enabled": true,
+      "min_check_ticks": 100,
+      "max_check_ticks": 220,
+      "search_radius_blocks": 16.0,
+      "search_height_blocks": 5.0,
+      "spacing_blocks": 6.0,
+      "separation_buffer_blocks": 2.0,
+      "alerts_enabled": true,
+      "alert_radius_blocks": 12.0,
+      "alert_chance": 0.16,
+      "alert_cooldown_ticks": 200
+    },
+    "rest": {
+      "enabled": true,
+      "min_interval_ticks": 1200,
+      "max_interval_ticks": 3000,
+      "min_duration_ticks": 200,
+      "max_duration_ticks": 500,
+      "posture_ticks": 40,
+      "wake_radius_blocks": 3.0,
+      "wake_speed_blocks_per_tick": 0.1,
+      "wake_fall_blocks": 0.2
+    },
+    "gestures": {
+      "enabled": true,
+      "min_interval_ticks": 240,
+      "max_interval_ticks": 600,
+      "scan_ticks": 60,
+      "shake_ticks": 30,
+      "shake_chance": 0.3
+    },
+    "wander": {
+      "enabled": true,
+      "speed_multiplier": 1.0,
+      "interval_ticks": 120,
+      "water_chance": 0.001,
+      "pasture_preference": 10.0,
+      "avoid_hazards": true,
+      "float_in_water": true
+    },
+    "look": {
+      "enabled": true,
+      "player_range_blocks": 7.0,
+      "player_chance": 0.008,
+      "mob_range_blocks": 5.0,
+      "mob_chance": 0.006
+    }
+  },
+  "attacks": {
+    "bite": {
+      "enabled": true,
+      "chance": 1.0,
+      "damage": 6.0,
+      "range_blocks": 1.45,
+      "min_facing_cosine": 0.5,
+      "contact_ticks": 8,
+      "duration_ticks": 14,
+      "cooldown_ticks": 36,
+      "knockback": 0.0,
+      "effect": {
+        "enabled": false,
+        "id": "minecraft:slowness",
+        "duration_ticks": 60,
+        "amplifier": 0,
+        "chance": 1.0
+      }
+    },
+    "charge": {
+      "enabled": true,
+      "chance": 1.0,
+      "damage": 8.0,
+      "min_range_blocks": 5.0,
+      "max_range_blocks": 14.0,
+      "max_height_difference_blocks": 0.75,
+      "open_against_players": true,
+      "backstep_blocks_per_tick": 0.16,
+      "backstep_limit_ticks": 24,
+      "speed_multiplier": 2.3,
+      "knockback": 1.15,
+      "windup_ticks": 20,
+      "min_contact_ticks": 2,
+      "max_duration_ticks": 0,
+      "cooldown_ticks": 160,
+      "recovery_ticks": 18,
+      "blocked_retry_ticks": 10,
+      "turn_degrees_per_tick": 5.0,
+      "pivot_degrees_per_tick": 12.0,
+      "pivot_angle_degrees": 75.0,
+      "effect": {
+        "enabled": false,
+        "id": "minecraft:slowness",
+        "duration_ticks": 60,
+        "amplifier": 0,
+        "chance": 1.0
+      }
+    }
+  },
+  "spawning": {
+    "group": {
+      "enabled": true,
+      "weight": 2,
+      "min_group_size": 3,
+      "max_group_size": 6
+    },
+    "min_y": -2032,
+    "max_y": 2031,
+    "min_light": 9,
+    "require_sky": true,
+    "require_animal_ground": true
+  },
+  "animations": {
+    "idle_speed": 1.0,
+    "walk_speed": 1.0,
+    "resting_speed": 1.0,
+    "charge_speed": 1.5,
+    "pivot_speed": 2.0
+  }
+}

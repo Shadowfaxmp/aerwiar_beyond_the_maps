@@ -1,0 +1,5 @@
+{
+  "type": "aerwiar:configured_spawns",
+  "biomes": "#aerwiar:gargon_rockroach_habitat",
+  "entity": "aerwiar:gargon_rockroach"
+}
