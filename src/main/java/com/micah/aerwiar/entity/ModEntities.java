@@ -26,7 +26,7 @@ public final class ModEntities {
                     .build(id.toString()));
     public static final DeferredItem<DeferredSpawnEggItem> TOOTHY_COW_EGG =
             Aerwiar.ITEMS.register("toothy_cow_spawn_egg",
-                    () -> new DeferredSpawnEggItem(TOOTHY_COW, 0x533729, 0xE8D6AB, new Item.Properties()));
+                    () -> new DeferredSpawnEggItem(TOOTHY_COW, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<GargonRockroach>> GARGON_ROCKROACH =
             TYPES.register("gargon_rockroach", id -> EntityType.Builder.of(GargonRockroach::new, MobCategory.MONSTER)
@@ -34,7 +34,7 @@ public final class ModEntities {
                     .build(id.toString()));
     public static final DeferredItem<DeferredSpawnEggItem> GARGON_ROCKROACH_EGG =
             Aerwiar.ITEMS.register("gargon_rockroach_spawn_egg",
-                    () -> new DeferredSpawnEggItem(GARGON_ROCKROACH, 0x403A34, 0xB29D58, new Item.Properties()));
+                    () -> new DeferredSpawnEggItem(GARGON_ROCKROACH, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
 
     public static void register(IEventBus bus) {
         TYPES.register(bus);
