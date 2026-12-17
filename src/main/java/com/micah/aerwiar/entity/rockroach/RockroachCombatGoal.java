@@ -113,10 +113,10 @@ final class RockroachCombatGoal extends Goal {
 
         var settings = attacks.spray();
         if (settings.enabled() && mob.tickCount >= sprayReady) {
-            var passive = exposed(settings).stream().filter(Mob.class::isInstance).findFirst();
-            if (passive.isPresent()) {
+            var victims = exposed(settings);
+            if (!victims.isEmpty()) {
                 mob.getNavigation().stop();
-                mob.lookAt(passive.get(), 180, 90);
+                mob.lookAt(victims.getFirst(), 180, 90);
                 spray = settings;
                 mob.enter(SPRAY_START, spray.startTicks(), 0);
                 mob.playSound(SoundEvents.CAT_HISS, 0.8F, 0.6F);
@@ -173,8 +173,7 @@ final class RockroachCombatGoal extends Goal {
             mob.enter(SPRAY_LOOP, spray.maxDurationTicks(), 0);
         }
         var victims = exposed(spray);
-        if (mob.actionAge() >= mob.duration() || (mob.actionAge() >= spray.minDurationTicks()
-                && victims.stream().noneMatch(Mob.class::isInstance))) {
+        if (mob.actionAge() >= mob.duration() || (mob.actionAge() >= spray.minDurationTicks() && victims.isEmpty())) {
             mob.enter(SPRAY_END, spray.endTicks(), 0);
             return;
         }

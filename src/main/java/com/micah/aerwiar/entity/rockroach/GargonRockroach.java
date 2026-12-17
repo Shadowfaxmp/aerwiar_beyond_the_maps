@@ -20,6 +20,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -29,7 +30,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 public final class GargonRockroach extends Monster implements GeoEntity {
     public enum Action {
-        FREE, BITE, STING, SPRAY_START, SPRAY_LOOP, SPRAY_END;
+        FREE, BITE, STING, SPRAY_START, SPRAY_LOOP, SPRAY_END, EAT;
 
         private static final Action[] BY_ID = values();
     }
@@ -42,6 +43,8 @@ public final class GargonRockroach extends Monster implements GeoEntity {
             SynchedEntityData.defineId(GargonRockroach.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CONTACT =
             SynchedEntityData.defineId(GargonRockroach.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<ItemStack> MOUTH_FOOD =
+            SynchedEntityData.defineId(GargonRockroach.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Float> IDLE_SPEED = playbackKey();
     private static final EntityDataAccessor<Float> WALK_STRIDE = playbackKey();
     private static final EntityDataAccessor<Float> RUN_STRIDE = playbackKey();
@@ -54,6 +57,7 @@ public final class GargonRockroach extends Monster implements GeoEntity {
 
     private final AnimatableInstanceCache animations = GeckoLibUtil.createInstanceCache(this);
     final WalkAnimationState travel = new WalkAnimationState();
+    RockroachEatGoal eating;
     private WaterAvoidingRandomStrollGoal wander;
     private RockroachConfig applied;
     private Difficulty difficulty;
@@ -84,7 +88,9 @@ public final class GargonRockroach extends Monster implements GeoEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new RockroachCombatGoal(this));
+        eating = new RockroachEatGoal(this);
+        goalSelector.addGoal(1, eating);
+        goalSelector.addGoal(2, new RockroachCombatGoal(this));
     }
 
     @Override
@@ -94,9 +100,19 @@ public final class GargonRockroach extends Monster implements GeoEntity {
     }
 
     @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (!mouthFood().isEmpty()) tag.put("MouthFood", mouthFood().save(registryAccess()));
+    }
+
+    @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (!level().isClientSide) applySettings();
+        if (tag.contains("MouthFood")) {
+            var food = ItemStack.parseOptional(registryAccess(), tag.getCompound("MouthFood"));
+            if (!food.isEmpty()) startEating(food);
+        }
     }
 
     private void applySettings() {
@@ -109,7 +125,7 @@ public final class GargonRockroach extends Monster implements GeoEntity {
             if (wander != null) goalSelector.removeGoal(wander);
             if (behavior.wanderEnabled()) {
                 wander = new WaterAvoidingRandomStrollGoal(this, behavior.wanderSpeedMultiplier());
-                goalSelector.addGoal(2, wander);
+                goalSelector.addGoal(3, wander);
             }
         }
         var playback = settings.animations();
@@ -128,6 +144,7 @@ public final class GargonRockroach extends Monster implements GeoEntity {
         builder.define(START, 0L);
         builder.define(DURATION, 0);
         builder.define(CONTACT, 0);
+        builder.define(MOUTH_FOOD, ItemStack.EMPTY);
         var defaults = MobConfigs.GARGON_ROCKROACH.defaults().animations();
         builder.define(IDLE_SPEED, defaults.idleSpeed());
         builder.define(WALK_STRIDE, defaults.walkStrideBlocks());
@@ -145,7 +162,27 @@ public final class GargonRockroach extends Monster implements GeoEntity {
 
     public Action action() { return Action.BY_ID[entityData.get(ACTION)]; }
     public long actionAge() { return Math.max(0, level().getGameTime() - entityData.get(START)); }
-    int duration() { return entityData.get(DURATION); }
+    public int duration() { return entityData.get(DURATION); }
+    public ItemStack mouthFood() { return entityData.get(MOUTH_FOOD); }
+
+    void startEating(ItemStack food) {
+        entityData.set(MOUTH_FOOD, food);
+        enter(Action.EAT, config().behavior().eating().durationTicks(), 0);
+    }
+
+    void finishEating(boolean consumed) {
+        var food = mouthFood();
+        entityData.set(MOUTH_FOOD, ItemStack.EMPTY);
+        enter(Action.FREE, 0, 0);
+        if (!consumed && !food.isEmpty()) spawnAtLocation(food);
+    }
+
+    @Override
+    protected void dropEquipment() {
+        super.dropEquipment();
+        if (!mouthFood().isEmpty()) finishEating(false);
+    }
+
     int contact() { return entityData.get(CONTACT); }
     float idleSpeed() { return entityData.get(IDLE_SPEED); }
     float stride(boolean running) { return entityData.get(running ? RUN_STRIDE : WALK_STRIDE); }

@@ -15,7 +15,14 @@
     "repath_ticks": 8,
     "unseen_ticks": 60,
     "wander_enabled": true,
-    "wander_speed_multiplier": 0.65
+    "wander_speed_multiplier": 0.65,
+    "eating": {
+      "enabled": true,
+      "range_blocks": 1.8,
+      "search_radius_blocks": 6.0,
+      "duration_ticks": 40,
+      "approach_timeout_ticks": 100
+    }
   },
   "attacks": {
     "bite": {

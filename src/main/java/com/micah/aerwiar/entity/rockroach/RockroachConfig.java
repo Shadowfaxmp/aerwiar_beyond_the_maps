@@ -11,7 +11,10 @@ public record RockroachConfig(MobAttributes attributes, Behavior behavior, Attac
                               Animations animations) implements MobSettings {
     public record Behavior(boolean targetPlayers, boolean targetPassiveMobs, int checkIntervalTicks,
                            double targetChance, double pursuitSpeedMultiplier, int repathTicks, int unseenTicks,
-                           boolean wanderEnabled, double wanderSpeedMultiplier) {}
+                           boolean wanderEnabled, double wanderSpeedMultiplier, Eating eating) {}
+
+    public record Eating(boolean enabled, double rangeBlocks, double searchRadiusBlocks,
+                         int durationTicks, int approachTimeoutTicks) {}
 
     public record Attacks(Melee bite, Melee sting, Spray spray) {}
 
@@ -54,6 +57,10 @@ public record RockroachConfig(MobAttributes attributes, Behavior behavior, Attac
         range("behavior.repath_ticks", behavior.repathTicks, 1, 1200);
         range("behavior.unseen_ticks", behavior.unseenTicks, 1, 72000);
         range("behavior.wander_speed_multiplier", behavior.wanderSpeedMultiplier, 0.01, 5);
+        range("behavior.eating.range_blocks", behavior.eating.rangeBlocks, 0.5, 8);
+        range("behavior.eating.search_radius_blocks", behavior.eating.searchRadiusBlocks, 0.5, 32);
+        range("behavior.eating.duration_ticks", behavior.eating.durationTicks, 2, 1200);
+        range("behavior.eating.approach_timeout_ticks", behavior.eating.approachTimeoutTicks, 1, 72000);
         attacks.bite.validate("attacks.bite");
         attacks.sting.validate("attacks.sting");
         Spray spray = attacks.spray;

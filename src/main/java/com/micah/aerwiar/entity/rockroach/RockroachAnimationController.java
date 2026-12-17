@@ -11,6 +11,7 @@ final class RockroachAnimationController extends AnimationController<GargonRockr
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
     private static final RawAnimation JUMP = RawAnimation.begin().thenPlayAndHold("jump");
+    private static final RawAnimation EAT = RawAnimation.begin().thenLoop("eat");
     private static final RawAnimation BITE = RawAnimation.begin().thenPlayAndHold("bite");
     private static final RawAnimation STING = RawAnimation.begin().thenPlayAndHold("sting");
     private static final RawAnimation START = RawAnimation.begin().thenPlayAndHold("spray_start");
@@ -25,6 +26,7 @@ final class RockroachAnimationController extends AnimationController<GargonRockr
         var mob = frame.getAnimatable();
         frame.getController().transitionLength(mob.action() == GargonRockroach.Action.FREE ? 2 : 0);
         return frame.setAndContinue(switch (mob.action()) {
+            case EAT -> EAT;
             case BITE -> BITE;
             case STING -> STING;
             case SPRAY_START -> START;
@@ -55,6 +57,7 @@ final class RockroachAnimationController extends AnimationController<GargonRockr
         // Map the server contact tick to the authored impact frame even after timing edits.
         int duration = animatable.duration();
         if (duration <= 0) return local;
+        if (currentRawAnimation == EAT) return age * 40 / duration;
         if (currentRawAnimation == START) return age * 16 / duration;
         if (currentRawAnimation == END) return age * 10 / duration;
         int contact = animatable.contact();
