@@ -1,4 +1,10 @@
 {
+  "entity.aerwiar.garden_thwap": "Garden Thwap",
+  "item.aerwiar.burlap_sack": "Burlap Sack",
+  "item.aerwiar.thwap_bundle": "Burlap Sack",
+  "item.aerwiar.thwap_bundle.count": "Garden Thwaps %s/%s",
+  "item.aerwiar.garden_thwap_spawn_egg": "Garden Thwap Spawn Egg",
+  "block.aerwiar.thwap_burrow_grass": "Garden Thwap Burrow",
   "entity.aerwiar.fang_squadron_leader": "Fang Squadron Leader",
   "item.aerwiar.fang_squadron_leader_spawn_egg": "Fang Squadron Leader Spawn Egg",
   "entity.aerwiar.fang_spear": "Fang Spear",

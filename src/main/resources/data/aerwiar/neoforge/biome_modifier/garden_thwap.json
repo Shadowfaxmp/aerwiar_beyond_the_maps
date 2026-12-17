@@ -1,0 +1,5 @@
+{
+  "type": "aerwiar:configured_spawns",
+  "biomes": "#aerwiar:garden_thwap_habitat",
+  "entity": "aerwiar:garden_thwap"
+}

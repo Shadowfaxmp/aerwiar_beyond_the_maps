@@ -25,6 +25,18 @@ Use JSON without comments. Missing files and fields receive defaults on startup 
 - Bite `contact_ticks` must be positive and less than `duration_ticks`. The jaw animation follows the contact tick. Charge `max_duration_ticks` counts from launch through pivots. Zero keeps the original unlimited rush. Set `enabled` to false or `chance` to zero to disable an attack.
 - `spawning.group.weight` is a relative biome weight. Elevation limits are inclusive. Biome tags select habitats, and Minecraft loot tables control drops.
 
+## Garden Thwap
+
+Craft a Burlap Sack with two wheat and two string in any arrangement. Use it on visible Garden Thwaps to catch up to 16. Hover over a filled sack to see the count. Use it on a block with room beside the clicked face to release one Thwap at a time, most recently caught first. The sack is reusable. Set `behavior.bundle_pickup_enabled` to false and run `/aerwiar reload` to disable new captures without respawning Thwaps. Filled sacks still work.
+
+With `behavior.wander_enabled` on, idle Thwaps choose paths within 8 blocks horizontally and rest for up to 30 ticks between trips. Set `wander_radius_blocks` and `wander_pause_ticks` to adjust these limits. Each trip has a 15% chance (`wander_run_chance`) to use `run_speed_multiplier`. Other trips split evenly between `waddle_speed_multiplier` and `walk_speed_multiplier`. Roaming works with mob griefing disabled. Reloading applies speed and distance changes to the next trip. Disabling roaming stops the current trip.
+
+Rebuild and restart to install the creature and burrow block. Try `/summon aerwiar:garden_thwap` or the Garden Thwap Spawn Egg. Edit `config/aerwiar/mobs/garden_thwap.json` using the [defaults](src/main/resources/defaults/aerwiar/mobs/garden_thwap.json) and run `/aerwiar reload`. Existing Thwaps update without respawning. Active animations retain their timing. Restart the server or reopen the world for spawn group and biome tag changes.
+
+- Natural spawning checks for farmland within 8 blocks horizontally and 2 vertically in Overworld biomes. On Normal, Thwaps have 8 health and seek farmland within 10 blocks. The landing breaks the crop, consumes one drop and leaves the rest. Bare farmland also turns to dirt.
+- Visible survival and adventure players within 9 blocks scare Thwaps away. They dive into grass with air above it, hide for 50 ticks, then peek for 45 ticks and track nearby living creatures. They repeat while threatened and remove the temporary burrow when emerging. Disabling mob griefing prevents garden damage and digging.
+- The three animation durations control the jump, meal and dive. The dive plays backward on emergence. The peek duration includes the 9-tick rise, followed by a separate 8-tick retreat.
+
 ## Gargon Rockroach
 
 Edit `config/aerwiar/mobs/gargon_rockroach.json` and run `/aerwiar reload`. See the [bundled defaults](src/main/resources/defaults/aerwiar/mobs/gargon_rockroach.json). Use `/summon aerwiar:gargon_rockroach` or the Gargon Rockroach Spawn Egg to try it.

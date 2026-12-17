@@ -4,6 +4,7 @@ import com.micah.aerwiar.entity.fang.FangSquadronLeader;
 import com.micah.aerwiar.entity.fang.FangSpear;
 import com.micah.aerwiar.Aerwiar;
 import com.micah.aerwiar.entity.rockroach.GargonRockroach;
+import com.micah.aerwiar.entity.thwap.GardenThwap;
 import com.micah.aerwiar.entity.toothycow.ToothyCow;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -29,6 +30,14 @@ public final class ModEntities {
     public static final DeferredItem<DeferredSpawnEggItem> TOOTHY_COW_EGG =
             Aerwiar.ITEMS.register("toothy_cow_spawn_egg",
                     () -> new DeferredSpawnEggItem(TOOTHY_COW, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<GardenThwap>> GARDEN_THWAP =
+            TYPES.register("garden_thwap", id -> EntityType.Builder.of(GardenThwap::new, MobCategory.CREATURE)
+                    .sized(0.52F, 0.8F).eyeHeight(0.62F).clientTrackingRange(10).updateInterval(2)
+                    .build(id.toString()));
+    public static final DeferredItem<DeferredSpawnEggItem> GARDEN_THWAP_EGG =
+            Aerwiar.ITEMS.register("garden_thwap_spawn_egg",
+                    () -> new DeferredSpawnEggItem(GARDEN_THWAP, 0x94623B, 0xEBC892, new Item.Properties()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<GargonRockroach>> GARGON_ROCKROACH =
             TYPES.register("gargon_rockroach", id -> EntityType.Builder.of(GargonRockroach::new, MobCategory.MONSTER)
@@ -60,11 +69,14 @@ public final class ModEntities {
         event.put(FANG_SQUADRON_LEADER.get(), FangSquadronLeader.createAttributes().build());
         event.put(TOOTHY_COW.get(), ToothyCow.createAttributes().build());
         event.put(GARGON_ROCKROACH.get(), GargonRockroach.createAttributes().build());
+        event.put(GARDEN_THWAP.get(), GardenThwap.createAttributes().build());
     }
 
     private static void placements(RegisterSpawnPlacementsEvent event) {
         event.register(TOOTHY_COW.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ToothyCow::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(GARDEN_THWAP.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                GardenThwap::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(GARGON_ROCKROACH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 GargonRockroach::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }

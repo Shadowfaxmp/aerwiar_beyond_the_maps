@@ -4,6 +4,7 @@ import com.micah.aerwiar.entity.fang.client.FangRenderer;
 import com.micah.aerwiar.entity.fang.client.SpearRenderer;
 import com.micah.aerwiar.entity.ModEntities;
 import com.micah.aerwiar.entity.rockroach.client.RockroachRenderer;
+import com.micah.aerwiar.entity.thwap.client.ThwapRenderer;
 import com.micah.aerwiar.entity.toothycow.client.ToothyCowRenderer;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.minecraft.client.Minecraft;
@@ -34,6 +35,7 @@ public class AerwiarClient {
         event.registerEntityRenderer(ModEntities.FANG_SPEAR.get(), SpearRenderer::new);
         event.registerEntityRenderer(ModEntities.TOOTHY_COW.get(), ToothyCowRenderer::new);
         event.registerEntityRenderer(ModEntities.GARGON_ROCKROACH.get(), RockroachRenderer::new);
+        event.registerEntityRenderer(ModEntities.GARDEN_THWAP.get(), ThwapRenderer::new);
     }
 
     @SubscribeEvent

@@ -2,6 +2,8 @@ package com.micah.aerwiar;
 
 import com.micah.aerwiar.config.MobConfigs;
 import com.micah.aerwiar.entity.ModEntities;
+import com.micah.aerwiar.entity.thwap.BurrowBlock;
+import com.micah.aerwiar.entity.thwap.ThwapBundleItem;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -36,8 +38,16 @@ public class Aerwiar {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
     // Create a Deferred Register to hold Items which will all be registered under the "aerwiar" namespace
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+    public static final DeferredItem<Item> BURLAP_SACK =
+            ITEMS.registerSimpleItem("burlap_sack", new Item.Properties().stacksTo(1));
+    // Keep the original filled item ID so previously captured Thwaps can be released.
+    public static final DeferredItem<ThwapBundleItem> THWAP_BUNDLE =
+            ITEMS.register("thwap_bundle", ThwapBundleItem::new);
     // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "aerwiar" namespace
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+
+    public static final DeferredBlock<BurrowBlock> THWAP_BURROW_GRASS =
+            BLOCKS.register("thwap_burrow_grass", BurrowBlock::new);
 
     // Creates a new Block with the id "aerwiar:example_block", combining the namespace and path
     public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", BlockBehaviour.Properties.of().mapColor(MapColor.STONE));
@@ -55,6 +65,8 @@ public class Aerwiar {
             .displayItems((parameters, output) -> {
                 output.accept(ModEntities.TOOTHY_COW_EGG.get());
                 output.accept(ModEntities.GARGON_ROCKROACH_EGG.get());
+                output.accept(ModEntities.GARDEN_THWAP_EGG.get());
+                output.accept(BURLAP_SACK.get());
                 output.accept(ModEntities.FANG_SQUADRON_LEADER_EGG.get());
             }).build());
 
@@ -78,6 +90,7 @@ public class Aerwiar {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(ModEntities.TOOTHY_COW_EGG);
             event.accept(ModEntities.GARGON_ROCKROACH_EGG);
+            event.accept(ModEntities.GARDEN_THWAP_EGG);
             event.accept(ModEntities.FANG_SQUADRON_LEADER_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
