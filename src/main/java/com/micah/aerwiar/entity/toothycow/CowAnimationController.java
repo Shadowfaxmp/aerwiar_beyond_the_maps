@@ -31,18 +31,31 @@ final class CowAnimationController extends AnimationController<ToothyCow> {
         if (animationState != State.RUNNING || !state.animation.equals(currentRawAnimation)) return local;
 
         float partial = (float)(tick - Math.floor(tick));
+        double age = animatable.stateAge() + partial;
         if (!state.loop) {
-            double speed = state == CowState.CHARGE_WINDUP ? (double)CowTuning.SHAKE_DURATION / CowTuning.WINDUP : 1;
-            return (animatable.stateAge() + partial) * speed;
+            // Clip lengths and jaw keyframe are authored in the animation asset, in ticks.
+            int duration = animatable.actionTicks();
+            if (duration <= 0) return local;
+            return switch (state) {
+                case BITING -> {
+                    int contact = animatable.contactTicks();
+                    yield age < contact ? age * 8 / contact : 8 + (age - contact) * 6 / (duration - contact);
+                }
+                case LOOKING -> age * 60 / duration;
+                case ANGRY, CHARGE_WINDUP -> age * 30 / duration;
+                case LYING_DOWN, STANDING_UP -> age * 40 / duration;
+                default -> local;
+            };
         }
+        float speed = animatable.playback();
         if (state == CowState.WALKING || state == CowState.PURSUING || state == CowState.BACKING_UP) {
             // Vanilla advances limb swing ~4 units per block. The 24-tick walk covers about one block.
-            double phase = (animatable.walkAnimation.position(partial) * 6) % 24;
+            double phase = (animatable.walkAnimation.position(partial) * 6 * speed) % 24;
             return state == CowState.BACKING_UP ? 24 - phase : phase;
         }
-        if (state == CowState.CHARGING) return ((animatable.stateAge() + partial) * 1.5) % 12;
+        if (state == CowState.CHARGING) return (age * speed) % 12;
         // A planted pivot needs footwork even though there is no forward limb swing.
-        if (state == CowState.CHARGE_TURN) return ((animatable.stateAge() + partial) * 2) % 24;
-        return local;
+        if (state == CowState.CHARGE_TURN) return (age * speed) % 24;
+        return local * speed;
     }
 }

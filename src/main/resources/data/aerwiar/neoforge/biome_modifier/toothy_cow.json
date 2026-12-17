@@ -1,10 +1,5 @@
 {
-  "type": "neoforge:add_spawns",
+  "type": "aerwiar:configured_spawns",
   "biomes": "#aerwiar:toothy_cow_habitat",
-  "spawners": {
-    "type": "aerwiar:toothy_cow",
-    "weight": 2,
-    "minCount": 3,
-    "maxCount": 6
-  }
+  "entity": "aerwiar:toothy_cow"
 }

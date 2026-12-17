@@ -1,5 +1,6 @@
 package com.micah.aerwiar.entity.toothycow;
 
+import com.micah.aerwiar.config.DifficultyConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -15,39 +16,52 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import static com.micah.aerwiar.entity.toothycow.CowState.*;
-import static com.micah.aerwiar.entity.toothycow.CowTuning.*;
+import static com.micah.aerwiar.entity.toothycow.ToothyCow.config;
 
 final class ChargeAttack {
     private final ToothyCow cow;
-    private int readyAt;
+    private int readyAt, launchedAt;
     private Vec3 direction;
 
     ChargeAttack(ToothyCow cow) {
         this.cow = cow;
     }
 
+    boolean roll() {
+        var charge = config().attacks().charge();
+        if (charge.chance() == 1 || cow.getRandom().nextFloat() < charge.chance()) return true;
+        // A failed opening roll must not immediately retry as an ordinary charge.
+        readyAt = Math.max(readyAt, cow.tickCount + DifficultyConfig.current().cooldownTicks(charge.cooldownTicks()));
+        return false;
+    }
+
     boolean tryStart(LivingEntity target, double distance, boolean opening) {
-        if (cow.tickCount < readyAt || (!opening && distance < CHARGE_MIN) || distance > CHARGE_MAX
-                || !cow.onGround() || cow.getDeltaMovement().y > 0.1 || Math.abs(cow.getY() - target.getY()) > 0.75) return false;
+        var charge = config().attacks().charge();
+        if (!charge.available() || cow.tickCount < readyAt
+                || (!opening && distance < charge.minRangeBlocks()) || distance > charge.maxRangeBlocks()
+                || !cow.onGround() || cow.getDeltaMovement().y > 0.1
+                || Math.abs(cow.getY() - target.getY()) > charge.maxHeightDifferenceBlocks()) return false;
         direction = target.position().subtract(cow.position()).multiply(1, 0, 1).normalize();
         if (direction.lengthSqr() == 0) return false;
 
         // A melee provocation needs a run-up. If cornered, commit to a shorter rush instead.
-        if (opening && distance < CHARGE_MIN && (cow.state() != BACKING_UP || cow.stateAge() < BACKSTEP_LIMIT)
-                && clearStep(-BACKSTEP_SPEED - cow.getBbWidth() / 2)) {
+        if (opening && distance < charge.minRangeBlocks() && charge.backstepLimitTicks() > 0
+                && (cow.state() != BACKING_UP || cow.stateAge() < charge.backstepLimitTicks())
+                && clearStep(-charge.backstepBlocksPerTick() - cow.getBbWidth() / 2)) {
             cow.getNavigation().stop();
             CowCombatGoal.face(cow, direction);
             cow.enter(BACKING_UP);
-            cow.setDeltaMovement(direction.scale(-BACKSTEP_SPEED).add(0, cow.getDeltaMovement().y, 0));
+            cow.setDeltaMovement(direction.scale(-charge.backstepBlocksPerTick()).add(0, cow.getDeltaMovement().y, 0));
             return true;
         }
         // Prefer pathfinding on broken ground, even if the target is visible above an obstacle.
         for (double d = 0.5; d < distance - 1; d += 0.5) {
             if (!clearStep(d)) {
-                readyAt = cow.tickCount + 10;
+                readyAt = cow.tickCount + charge.blockedRetryTicks();
                 return false;
             }
         }
+        if (!opening && !roll()) return false;
         cow.getNavigation().stop();
         CowCombatGoal.face(cow, direction);
         cow.enter(CHARGE_WINDUP);
@@ -67,7 +81,9 @@ final class ChargeAttack {
     }
 
     boolean tick(LivingEntity target) {
-        if (cow.state() != CHARGE_WINDUP && (cow.horizontalCollision || !cow.onGround()
+        var charge = config().attacks().charge();
+        boolean expired = charge.maxDurationTicks() > 0 && cow.tickCount - launchedAt >= charge.maxDurationTicks();
+        if (cow.state() != CHARGE_WINDUP && (expired || cow.horizontalCollision || !cow.onGround()
                 || !cow.getSensing().hasLineOfSight(target))) {
             recover();
             return false;
@@ -78,16 +94,20 @@ final class ChargeAttack {
         AABB contact = AABB.ofSize(horns, 0.95, 1.05, 0.95);
         if (contact.intersects(target.getBoundingBox()) && cow.hasLineOfSight(target)) {
             // Even a point-blank rush must be visible before the impact and recovery.
-            if (cow.stateAge() < 2) return false;
+            if (cow.stateAge() < charge.minContactTicks()) return false;
             recover(); // Leave CHARGING before damage callbacks. This charge can never hit twice.
             cow.playSound(CowSounds.IMPACT, 1, 0.9F);
-            boolean hit = target.hurt(cow.damageSources().mobAttack(cow), CHARGE_DAMAGE);
-            if (hit) target.knockback(CHARGE_KNOCKBACK, -direction.x, -direction.z);
+            float damage = (float)(charge.damage() * DifficultyConfig.current().damage());
+            boolean hit = target.hurt(cow.damageSources().mobAttack(cow), damage);
+            if (hit) {
+                if (charge.knockback() > 0) target.knockback(charge.knockback(), -direction.x, -direction.z);
+                charge.effect().apply(cow, target);
+            }
             return hit;
         }
 
         // Ground travel at ordinary block friction is about 0.48 blocks/tick per unit of movement speed.
-        double speed = cow.getAttributeValue(Attributes.MOVEMENT_SPEED) * CHARGE_SPEED * 0.48;
+        double speed = cow.getAttributeValue(Attributes.MOVEMENT_SPEED) * charge.speedMultiplier() * 0.48;
         if (speed < 0.003 || !clearStep(speed)) {
             recover();
             return false;
@@ -103,36 +123,38 @@ final class ChargeAttack {
 
     /** Use the same bounded heading for the body, horn contact, velocity and knockback. */
     private boolean steer(LivingEntity target) {
+        var charge = config().attacks().charge();
         Vec3 delta = target.position().subtract(cow.position());
         float yaw = cow.getYRot();
         float error = delta.horizontalDistanceSqr() < 1.0E-6 ? 0
                 : Mth.wrapDegrees(CowCombatGoal.yawTo(delta) - yaw);
-        if (cow.state() == CHARGING && Math.abs(error) >= PIVOT_ANGLE) {
+        if (cow.state() == CHARGING && Math.abs(error) >= charge.pivotAngleDegrees()) {
             // Leaving CHARGING brakes the cow. A miss is still part of this attack.
             cow.enter(CHARGE_TURN);
             return false;
         }
 
-        float limit = cow.state() == CHARGING ? CHARGE_TURN_RATE : PIVOT_TURN_RATE;
+        float limit = cow.state() == CHARGING ? charge.turnDegreesPerTick() : charge.pivotDegreesPerTick();
         float turn = Mth.clamp(error, -limit, limit);
         yaw += turn;
         CowCombatGoal.face(cow, yaw);
         direction = Vec3.directionFromRotation(0, yaw);
         if (cow.state() == CHARGING) return true;
 
-        if (cow.state() == CHARGE_WINDUP && cow.stateAge() < WINDUP) return false;
+        if (cow.state() == CHARGE_WINDUP && cow.stateAge() < cow.actionTicks()) return false;
         if (!cow.onGround() || !cow.getSensing().hasLineOfSight(target)) {
             cow.enter(PURSUING);
             return false;
         }
         // Finish turning before accelerating. A pivot skips the usual cooldown and long windup.
-        if (Math.abs(error) > CHARGE_TURN_RATE) return false;
+        if (Math.abs(error) > charge.turnDegreesPerTick()) return false;
+        if (cow.state() == CHARGE_WINDUP) launchedAt = cow.tickCount;
         cow.enter(CHARGING);
         return true;
     }
 
     private void recover() {
-        readyAt = cow.tickCount + CHARGE_COOLDOWN;
+        readyAt = cow.tickCount + DifficultyConfig.current().cooldownTicks(config().attacks().charge().cooldownTicks());
         cow.enter(RECOVERING);
     }
 }

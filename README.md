@@ -1,4 +1,6 @@
 
+See [Creature configuration](CREATURE_CONFIG.md) for mob settings, server difficulty, reload behavior, and adding a creature.
+
 Installation information
 =======
 

@@ -27,7 +27,7 @@ final class ToothyCowModel extends GeoModel<ToothyCow> {
     @Override
     public void setCustomAnimations(ToothyCow cow, long id, AnimationState<ToothyCow> frame) {
         if (!cow.isAlive()) return;
-        float warning = cow.state().warningPose(cow.stateAge() + frame.getPartialTick());
+        float warning = cow.state().warningPose(cow.stateAge() + frame.getPartialTick(), cow.actionTicks());
         if (cow.state() == CowState.CHARGE_TURN) {
             turn("neck", 0, -14 * Mth.DEG_TO_RAD);
             turn("head", 0, -26 * Mth.DEG_TO_RAD);

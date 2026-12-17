@@ -23,7 +23,7 @@ final class CowAnger {
     }
 
     void remember(Player player, long now) {
-        players.put(player.getUUID(), new Grudge(now + CowTuning.PLAYER_ANGER_TICKS, deaths(player)));
+        players.put(player.getUUID(), new Grudge(now + ToothyCow.config().behavior().targeting().playerAngerTicks(), deaths(player)));
     }
 
     boolean remembers(Player player, long now) {

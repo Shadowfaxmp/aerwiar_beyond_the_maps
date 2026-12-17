@@ -34,10 +34,10 @@ public enum CowState {
         return this == IDLE || this == WALKING || this == ALERT || this == WARNING || this == PURSUING || this == RECOVERING;
     }
 
-    public float warningPose(float age) {
+    public float warningPose(float age, int actionTicks) {
         return switch (this) {
             case WARNING -> Math.clamp(age / 4, 0, 1);
-            case CHARGE_WINDUP -> Math.clamp((age - CowTuning.WINDUP + 5) / 5, 0, 1);
+            case CHARGE_WINDUP -> Math.clamp((age - actionTicks + 5) / 5, 0, 1);
             default -> 0;
         };
     }

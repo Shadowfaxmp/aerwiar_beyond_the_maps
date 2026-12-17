@@ -4,7 +4,7 @@ import java.util.EnumSet;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 import static com.micah.aerwiar.entity.toothycow.CowState.*;
-import static com.micah.aerwiar.entity.toothycow.CowTuning.*;
+import static com.micah.aerwiar.entity.toothycow.ToothyCow.config;
 
 /** Owns movement and gaze until the entire posture change or idle gesture finishes. */
 final class CowRestGoal extends Goal {
@@ -19,46 +19,56 @@ final class CowRestGoal extends Goal {
     }
 
     private void scheduleRest() {
-        nextRest = cow.tickCount + cow.getRandom().nextIntBetweenInclusive(REST_INTERVAL_MIN, REST_INTERVAL_MAX);
+        var rest = config().behavior().rest();
+        nextRest = cow.tickCount + cow.getRandom().nextIntBetweenInclusive(rest.minIntervalTicks(), rest.maxIntervalTicks());
     }
 
     private void scheduleGesture() {
-        nextGesture = cow.tickCount + cow.getRandom().nextIntBetweenInclusive(FIDGET_MIN, FIDGET_MAX);
+        var gestures = config().behavior().gestures();
+        nextGesture = cow.tickCount + cow.getRandom().nextIntBetweenInclusive(gestures.minIntervalTicks(), gestures.maxIntervalTicks());
     }
 
     private boolean disturbed() {
-        return cow.getDeltaMovement().horizontalDistanceSqr() > 0.01
-                || cow.level().getNearestPlayer(cow.getX(), cow.getY(), cow.getZ(), 3,
-                        e -> !e.isSpectator() && e.isAlive() && cow.distanceToSqr(e) < 9 && cow.hasLineOfSight(e)) != null;
+        var rest = config().behavior().rest();
+        double radius = rest.wakeRadiusBlocks();
+        double speed = rest.wakeSpeedBlocksPerTick();
+        return cow.getDeltaMovement().horizontalDistanceSqr() > speed * speed
+                || cow.level().getNearestPlayer(cow.getX(), cow.getY(), cow.getZ(), radius,
+                        e -> !e.isSpectator() && e.isAlive() && cow.distanceToSqr(e) < radius * radius && cow.hasLineOfSight(e)) != null;
+    }
+
+    private boolean readyToRest() {
+        return config().behavior().rest().enabled() && cow.tickCount >= nextRest && !disturbed();
     }
 
     @Override
     public boolean canUse() {
         return cow.getTarget() == null && cow.onGround() && !cow.isInWaterOrBubble() && !cow.isOnFire()
                 && cow.getNavigation().isDone() && cow.hurtTime == 0
-                && (cow.tickCount >= nextGesture || (cow.tickCount >= nextRest && !disturbed()));
+                && ((config().behavior().gestures().enabled() && cow.tickCount >= nextGesture) || readyToRest());
     }
 
     @Override
     public void start() {
         cow.getNavigation().stop();
-        if (cow.tickCount >= nextRest && !disturbed()) {
-            restLength = cow.getRandom().nextIntBetweenInclusive(REST_MIN, REST_MAX);
+        if (readyToRest()) {
+            var rest = config().behavior().rest();
+            restLength = cow.getRandom().nextIntBetweenInclusive(rest.minDurationTicks(), rest.maxDurationTicks());
             cow.enter(LYING_DOWN);
         } else {
-            cow.enter(cow.getRandom().nextFloat() < SHAKE_CHANCE ? ANGRY : LOOKING);
+            cow.enter(cow.getRandom().nextFloat() < config().behavior().gestures().shakeChance() ? ANGRY : LOOKING);
         }
         scheduleGesture();
     }
 
     @Override
     public boolean canContinueToUse() {
-        return cow.getTarget() == null && !cow.isOnFire() && !cow.isInWaterOrBubble() && cow.fallDistance < 0.2F
+        var behavior = config().behavior();
+        return cow.getTarget() == null && !cow.isOnFire() && !cow.isInWaterOrBubble() && cow.fallDistance < behavior.rest().wakeFallBlocks()
                 && switch (cow.state()) {
-                    case LOOKING -> cow.stateAge() < SCAN_DURATION;
-                    case ANGRY -> cow.stateAge() < SHAKE_DURATION;
-                    case LYING_DOWN, RESTING -> true;
-                    case STANDING_UP -> cow.stateAge() < CHANGE_POSTURE;
+                    case LOOKING, ANGRY -> behavior.gestures().enabled() && cow.stateAge() < cow.actionTicks();
+                    case LYING_DOWN, RESTING -> behavior.rest().enabled();
+                    case STANDING_UP -> cow.stateAge() < cow.actionTicks();
                     default -> false;
                 };
     }
@@ -68,7 +78,7 @@ final class CowRestGoal extends Goal {
     @Override
     public void tick() {
         if (cow.getTarget() != null) return;
-        if (cow.state() == LYING_DOWN && cow.stateAge() >= CHANGE_POSTURE) cow.enter(RESTING);
+        if (cow.state() == LYING_DOWN && cow.stateAge() >= cow.actionTicks()) cow.enter(RESTING);
         if (cow.state() == RESTING && (cow.stateAge() >= restLength || disturbed())) cow.enter(STANDING_UP);
     }
 

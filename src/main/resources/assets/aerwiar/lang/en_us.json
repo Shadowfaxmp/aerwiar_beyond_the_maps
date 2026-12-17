@@ -6,10 +6,14 @@
   "item.aerwiar.example_item": "Example Item",
 
   "aerwiar.configuration.title": "Aerwiar Configs",
-  "aerwiar.configuration.section.aerwiar.common.toml": "Aerwiar Configs",
-  "aerwiar.configuration.section.aerwiar.common.toml.title": "Aerwiar Configs",
-  "aerwiar.configuration.items": "Item List",
-  "aerwiar.configuration.logDirtBlock": "Log Dirt Block",
-  "aerwiar.configuration.magicNumberIntroduction": "Magic Number Text",
-  "aerwiar.configuration.magicNumber": "Magic Number"
+  "aerwiar.configuration.section.aerwiar.server.toml": "Creature Difficulty",
+  "aerwiar.configuration.section.aerwiar.server.toml.title": "Creature Difficulty",
+  "aerwiar.configuration.preset": "Difficulty Preset",
+  "aerwiar.configuration.health": "Health",
+  "aerwiar.configuration.damage": "Damage",
+  "aerwiar.configuration.movement_speed": "Movement Speed",
+  "aerwiar.configuration.spawn_frequency": "Spawn Frequency",
+  "aerwiar.configuration.aggression": "Aggression",
+  "aerwiar.configuration.attack_cooldown": "Attack Cooldown",
+  "aerwiar.configuration.status_effect_duration": "Status Effect Duration"
 }
