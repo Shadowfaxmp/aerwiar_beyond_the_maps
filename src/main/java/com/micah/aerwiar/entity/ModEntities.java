@@ -1,0 +1,46 @@
+package com.micah.aerwiar.entity;
+
+import com.micah.aerwiar.Aerwiar;
+import com.micah.aerwiar.entity.toothycow.ToothyCow;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModEntities {
+    private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, Aerwiar.MODID);
+    public static final DeferredHolder<EntityType<?>, EntityType<ToothyCow>> TOOTHY_COW =
+            TYPES.register("toothy_cow", id -> EntityType.Builder.of(ToothyCow::new, MobCategory.CREATURE)
+                    // 14 px shoulders, 25.5 px skull, eyes just under the brows. Horns extend above the body.
+                    .sized(0.95F, 1.6F).eyeHeight(1.35F).clientTrackingRange(10).updateInterval(2)
+                    .build(id.toString()));
+    public static final DeferredItem<DeferredSpawnEggItem> TOOTHY_COW_EGG =
+            Aerwiar.ITEMS.register("toothy_cow_spawn_egg",
+                    () -> new DeferredSpawnEggItem(TOOTHY_COW, 0x533729, 0xE8D6AB, new Item.Properties()));
+
+    public static void register(IEventBus bus) {
+        TYPES.register(bus);
+        bus.addListener(ModEntities::attributes);
+        bus.addListener(ModEntities::placements);
+    }
+
+    private static void attributes(EntityAttributeCreationEvent event) {
+        event.put(TOOTHY_COW.get(), ToothyCow.createAttributes().build());
+    }
+
+    private static void placements(RegisterSpawnPlacementsEvent event) {
+        event.register(TOOTHY_COW.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ToothyCow::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+
+    private ModEntities() {}
+}

@@ -1,0 +1,15 @@
+{
+  "entity.aerwiar.toothy_cow": "Toothy Cow",
+  "item.aerwiar.toothy_cow_spawn_egg": "Toothy Cow Spawn Egg",
+  "itemGroup.aerwiar": "Example Mod Tab",
+  "block.aerwiar.example_block": "Example Block",
+  "item.aerwiar.example_item": "Example Item",
+
+  "aerwiar.configuration.title": "Aerwiar Configs",
+  "aerwiar.configuration.section.aerwiar.common.toml": "Aerwiar Configs",
+  "aerwiar.configuration.section.aerwiar.common.toml.title": "Aerwiar Configs",
+  "aerwiar.configuration.items": "Item List",
+  "aerwiar.configuration.logDirtBlock": "Log Dirt Block",
+  "aerwiar.configuration.magicNumberIntroduction": "Magic Number Text",
+  "aerwiar.configuration.magicNumber": "Magic Number"
+}
