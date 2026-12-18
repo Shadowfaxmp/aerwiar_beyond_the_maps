@@ -1,6 +1,8 @@
 package com.micah.aerwiar.entity;
 
-import com.micah.aerwiar.entity.fang.FangSquadronLeader;
+import com.micah.aerwiar.entity.fang.infantry.Fang;
+import com.micah.aerwiar.entity.fang.squadronleader.FangSquadronLeader;
+import com.micah.aerwiar.entity.fang.infantry.FangArrow;
 import com.micah.aerwiar.entity.fang.FangSpear;
 import com.micah.aerwiar.Aerwiar;
 import com.micah.aerwiar.entity.rockroach.GargonRockroach;
@@ -47,6 +49,14 @@ public final class ModEntities {
             Aerwiar.ITEMS.register("gargon_rockroach_spawn_egg",
                     () -> new DeferredSpawnEggItem(GARGON_ROCKROACH, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Fang>> FANG =
+            TYPES.register("fang", id -> EntityType.Builder.of(Fang::new, MobCategory.MONSTER)
+                    .sized(0.8F, 2.2F).eyeHeight(1.95F).clientTrackingRange(10).updateInterval(2)
+                    .build(id.toString()));
+    public static final DeferredItem<DeferredSpawnEggItem> FANG_EGG =
+            Aerwiar.ITEMS.register("fang_spawn_egg",
+                    () -> new DeferredSpawnEggItem(FANG, 0x596335, 0x997044, new Item.Properties()));
+
     public static final DeferredHolder<EntityType<?>, EntityType<FangSquadronLeader>> FANG_SQUADRON_LEADER =
             TYPES.register("fang_squadron_leader", id -> EntityType.Builder.of(FangSquadronLeader::new, MobCategory.MONSTER)
                     .sized(1.2F, 2.85F).eyeHeight(2.55F).clientTrackingRange(10).updateInterval(2)
@@ -59,6 +69,10 @@ public final class ModEntities {
             TYPES.register("fang_spear", id -> EntityType.Builder.<FangSpear>of(FangSpear::new, MobCategory.MISC)
                     .sized(0.4F, 0.4F).clientTrackingRange(10).updateInterval(1).build(id.toString()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<FangArrow>> FANG_ARROW =
+            TYPES.register("fang_arrow", id -> EntityType.Builder.<FangArrow>of(FangArrow::new, MobCategory.MISC)
+                    .sized(0.4F, 0.4F).clientTrackingRange(10).updateInterval(1).build(id.toString()));
+
     public static void register(IEventBus bus) {
         TYPES.register(bus);
         bus.addListener(ModEntities::attributes);
@@ -66,6 +80,7 @@ public final class ModEntities {
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {
+        event.put(FANG.get(), Fang.createAttributes().build());
         event.put(FANG_SQUADRON_LEADER.get(), FangSquadronLeader.createAttributes().build());
         event.put(TOOTHY_COW.get(), ToothyCow.createAttributes().build());
         event.put(GARGON_ROCKROACH.get(), GargonRockroach.createAttributes().build());

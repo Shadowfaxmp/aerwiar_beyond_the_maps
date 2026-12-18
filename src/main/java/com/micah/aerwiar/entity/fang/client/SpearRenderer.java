@@ -35,7 +35,7 @@ public final class SpearRenderer extends EntityRenderer<FangSpear> {
     public SpearRenderer(EntityRendererProvider.Context context) { super(context); }
     @Override public ResourceLocation getTextureLocation(FangSpear spear) { return METAL; }
 
-    static void draw(PoseStack pose, MultiBufferSource buffers, int light) {
+    public static void draw(PoseStack pose, MultiBufferSource buffers, int light) {
         var vertices = buffers.getBuffer(RenderType.entitySolid(METAL));
         SHAFT.render(pose, vertices, light, OverlayTexture.NO_OVERLAY, 0xff72432b);
         BANDS.render(pose, vertices, light, OverlayTexture.NO_OVERLAY, 0xffd99b41);

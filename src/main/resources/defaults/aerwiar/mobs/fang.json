@@ -1,0 +1,56 @@
+{
+  "attributes": {
+    "max_health": 24,
+    "movement_speed": 0.25,
+    "follow_range_blocks": 32,
+    "armor": 4,
+    "knockback_resistance": 0.1
+  },
+  "spawning": { "min_rotten_flesh": 0, "max_rotten_flesh": 4 },
+  "behavior": {
+    "hunt_zombies_at_night": true,
+    "collect_rotten_flesh": true,
+    "attack_on_sight": false,
+    "retaliate": true,
+    "maggotloaf": {
+      "eat_enabled": true,
+      "search_radius_blocks": 8,
+      "pickup_range_blocks": 2.75,
+      "approach_carriers": true,
+      "surround_holders": true,
+      "attack_eaters": true,
+      "notice_radius_blocks": 16,
+      "circle_radius_blocks": 2.5,
+      "speed_multiplier": 1.1
+    },
+    "night": {
+      "campfire_enabled": true,
+      "slab_seating_enabled": true,
+      "cooking_enabled": true,
+      "search_radius_blocks": 10,
+      "weakness_enabled": true,
+      "health_multiplier": 0.8,
+      "speed_multiplier": 0.75,
+      "armor_multiplier": 0.5
+    },
+    "alert": { "enabled": true, "radius_blocks": 24 },
+    "wander": true,
+    "wander_speed_multiplier": 0.8,
+    "look_around": true,
+    "warning": { "enabled": true, "range_blocks": 12, "interval_ticks": 180 },
+    "pursuit_speed_multiplier": 1.15
+  },
+  "animations": {
+    "camp_gestures_enabled": true,
+    "gesture_interval_ticks": 100,
+    "sniff_enabled": true,
+    "sniff_radius_blocks": 8,
+    "sniff_interval_ticks": 200
+  },
+  "attacks": {
+    "melee": { "enabled": true, "damage": 5, "cooldown_ticks": 24 },
+    "axe": { "enabled": true, "damage": 7, "cooldown_ticks": 36 },
+    "bow": { "enabled": true, "damage": 4, "range_blocks": 14, "cooldown_ticks": 40, "speed_blocks_per_tick": 1.6 },
+    "spear": { "enabled": true, "damage": 6, "range_blocks": 10, "cooldown_ticks": 48, "speed_blocks_per_tick": 1.5 }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "bites=0": {
+      "model": "aerwiar:block/maggotloaf"
+    },
+    "bites=1": {
+      "model": "aerwiar:block/maggotloaf_bite1"
+    },
+    "bites=2": {
+      "model": "aerwiar:block/maggotloaf_bite2"
+    },
+    "bites=3": {
+      "model": "aerwiar:block/maggotloaf_bite3"
+    },
+    "bites=4": {
+      "model": "aerwiar:block/maggotloaf_bite4"
+    },
+    "bites=5": {
+      "model": "aerwiar:block/maggotloaf_bite5"
+    }
+  }
+}

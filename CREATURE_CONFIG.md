@@ -50,6 +50,57 @@ Edit `config/aerwiar/mobs/gargon_rockroach.json` and run `/aerwiar reload`. See 
 
 Reloading updates existing Rockroaches without respawning them. A spray already underway keeps its timing, range and effects until it finishes unless the attack is disabled. Reopen the world or restart the server for biome list or spawn group changes.
 
+## Fang infantry
+
+Rebuild and restart to install the Fang. Use the Fang spawn egg or `/summon aerwiar:fang`. There are no natural spawn rules. Each Fang keeps its skin and cosmetic equipment across saves. Armor appearance has no effect on the armor attribute.
+
+Infantry and leaders attack players who hurt them, provoke a squad alert or eat Maggotloaf in sight. Set `behavior.attack_on_sight` to true for either type to make it hunt players again. This replaces `target_players`, which is ignored in older files. Idle archers raise their bows without firing when they spot a player within 12 blocks. Adjust or disable this gesture under `behavior.warning`.
+
+Each infantry Fang has equal odds of four roles based on its spawn UUID. The role stays fixed through saves and reloads. Existing Fangs receive roles automatically. When alerted, infantry draw weapons and sprint into reach. Ranged troops stop to aim. Arrows and spears pass through friendly Fangs.
+
+| Role | Attack setting | Normal damage | Cooldown in ticks | Reach |
+| --- | --- | ---: | ---: | --- |
+| Swordsman | `attacks.melee` | 5 | 24 | Melee |
+| Axeman | `attacks.axe` | 7 | 36 | Melee |
+| Archer | `attacks.bow` | 4 | 40 | 14 blocks |
+| Spear thrower | `attacks.spear` | 6 | 48 | 10 blocks |
+
+Edit `config/aerwiar/mobs/fang.json` using the [bundled defaults](src/main/resources/defaults/aerwiar/mobs/fang.json). Each attack has an `enabled` switch. Disabling an attack leaves that role unable to strike. Run `/aerwiar reload` to update existing Fangs without respawning them. Active cooldowns keep their deadlines.
+
+Both infantry and Squadron Leaders use their own `behavior.alert.enabled` and `behavior.alert.radius_blocks` to control outgoing alerts. By default a new target alerts allies within 24 blocks. Allies must be able to attack the target within their follow range. Receiving an alert does not relay it. Disabling player detection or retaliation leaves assistance available.
+
+### Infantry animations
+
+Infantry show the loaf in their right hand and use seated eating clips for food within reach while sitting. They wipe their mouths after meals. Seated infantry also warm their hands, yawn, wipe their mouths, scratch their heads and laugh. A lit campfire or soul campfire cooking rotten flesh prompts nearby idle infantry to sniff the air.
+
+In `fang.json`, `animations.camp_gestures_enabled` controls the seated gestures and post-meal wipe. The default `gesture_interval_ticks` is 100. The separate `sniff_enabled` switch controls sniffing within `sniff_radius_blocks` (8), with at least `sniff_interval_ticks` (200) between sniffs. After installing the build and restarting, use `/aerwiar reload` to update existing infantry without respawning. Active gestures and cooldowns can finish.
+
+### Maggotloaf
+
+Place Maggotloaf on a solid surface and use it like cake. Each of six bites restores 2 hunger and 0.4 saturation. Players can finish any leftovers. Restart the game and server to install the block. Existing items keep their ID.
+
+Idle infantry search within 8 blocks for visible loaves and start eating within 2.75 blocks. Each placed loaf stores a shared stopping point, the higher of two rolls from 1 to 6. A roll of 6 finishes the loaf. All other rolls leave scraps. Player bites count toward this limit. It persists across world reloads.
+
+Infantry and leaders still pick up dropped loaves, including campfire food. Infantry leave the rolled remainder on a free surface nearby if possible. Leaders eat their entire pickup and ignore placed loaves. Disabling mob griefing prevents infantry from eating placed blocks or placing scraps.
+
+- Carrying Maggotloaf in your inventory draws visible Fangs within 16 blocks toward you.
+- Holding it in either hand where one Fang can see it draws nearby Fangs into a circle about 2.5 blocks from you. Putting it away ends the formation. Dropping the last loaf lets them go after the food.
+- Taking a bite in sight of a Fang turns the nearby group hostile, even on the last portion. Creative and spectator players are exempt.
+
+Adjust `behavior.maggotloaf` in each Fang file. The switches are `eat_enabled`, `approach_carriers`, `surround_holders` and `attack_eaters`. Run `/aerwiar reload` to update existing Fangs without restarting or respawning. Existing combat targets remain.
+
+### Night behavior for both Fang types
+
+From tick 13000 until 23000 in dimensions with skylight, idle infantry and squadron leaders seek a campfire within 10 blocks. They relight dry fires or place a lit campfire on clear, supported ground when mob griefing allows it. When they settle in, each Fang has an equal chance to stand, sit on the ground, or place a polished blackstone slab and sit on it. If placement is blocked or mob griefing is off, the slab choice falls back to ground sitting. Fires and slabs remain after the Fangs leave.
+
+Infantry spawn with 0–4 rotten flesh in a persistent three-slot inventory. At night they hunt ordinary zombies while they have room. They stop hunting at dawn. With mob griefing enabled, infantry collect dropped rotten flesh and spend one piece per campfire visit when a cooking slot opens. Empty-handed infantry can still camp. Squadron leaders continue to supply their own portion. Players can use the same recipe on a campfire or soul campfire. After 600 ticks (30 seconds), the fire drops one placeable Maggotloaf.
+
+In `fang.json`, change `behavior.hunt_zombies_at_night` and `behavior.collect_rotten_flesh` independently with `/aerwiar reload`. The inclusive `spawning.min_rotten_flesh` and `spawning.max_rotten_flesh` settings apply only to new spawns after reload. Existing infantry start empty on upgrade and keep their supplies across saves.
+
+Under `behavior.night`, disable `slab_seating_enabled` to split the next choice evenly between standing and ground sitting. Disable `cooking_enabled` to prevent new portions. Food already on a fire finishes normally.
+
+Both `fang.json` and `fang_squadron_leader.json` have a `behavior.night` section. Set `campfire_enabled` and `search_radius_blocks` to control camping. Independently, `weakness_enabled` applies `health_multiplier` (0.8), `speed_multiplier` (0.75) and `armor_multiplier` (0.5) all night, even by a fire. Health stays at the same percentage when maximum health changes. After installing the update and restarting once, use `/aerwiar reload` to apply settings to existing Fangs without respawning them.
+
 ## Fang Squadron Leader
 
 Rebuild and restart once to install the entity, then use `/summon aerwiar:fang_squadron_leader`. The leader has no natural spawn rules. Edit [the defaults](src/main/resources/defaults/aerwiar/mobs/fang_squadron_leader.json) through `config/aerwiar/mobs/fang_squadron_leader.json` and run `/aerwiar reload`. Existing leaders update without respawning or restarting. Active cooldowns keep their deadlines.

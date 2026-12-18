@@ -1,7 +1,9 @@
-package com.micah.aerwiar.entity.fang.client;
+package com.micah.aerwiar.entity.fang.squadronleader.client;
+
+import com.micah.aerwiar.entity.fang.client.SpearRenderer;
 
 import com.micah.aerwiar.Aerwiar;
-import com.micah.aerwiar.entity.fang.FangSquadronLeader;
+import com.micah.aerwiar.entity.fang.squadronleader.FangSquadronLeader;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;

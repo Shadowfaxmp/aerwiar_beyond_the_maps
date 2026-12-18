@@ -1,4 +1,7 @@
-package com.micah.aerwiar.entity.fang;
+package com.micah.aerwiar.entity.fang.squadronleader;
+
+import com.micah.aerwiar.entity.fang.AbstractFang;
+import com.micah.aerwiar.entity.fang.FangSpear;
 
 import com.micah.aerwiar.config.Difficulty;
 import com.micah.aerwiar.config.DifficultyConfig;
@@ -14,7 +17,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -23,7 +25,7 @@ import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public final class FangSquadronLeader extends Monster implements GeoEntity {
+public final class FangSquadronLeader extends AbstractFang implements GeoEntity {
     // Ticks in the supplied clips at their original playback rate.
     public enum Action {
         IDLE(null, 0), DRAW("sword_draw", 23), READY(null, 0), SHEATHE("sword_sheathe", 28),
@@ -44,6 +46,20 @@ public final class FangSquadronLeader extends Monster implements GeoEntity {
             SynchedEntityData.defineId(FangSquadronLeader.class, EntityDataSerializers.LONG);
     private static final int RELEASE = 14;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private static final RawAnimation SIT = RawAnimation.begin().thenPlayAndHold("sit_ground_start");
+    private static final RawAnimation REST = RawAnimation.begin().thenLoop("sit_ground_loop");
+    private static final RawAnimation WARM = RawAnimation.begin().thenLoop("sit_warm_hands");
+    private static final RawAnimation RISE = RawAnimation.begin().thenPlayAndHold("sit_ground_end");
+    final RawAnimation campAnimation() {
+        long start = seatTime();
+        if (start == -1) return null;
+        if (start < -1) return RISE;
+        long age = level().getGameTime() - start;
+        if (age < SIT_TICKS) return SIT;
+        // One three-second warm-up and one four-second sitting loop.
+        return (age - SIT_TICKS) % 140 < 60 ? WARM : REST;
+    }
+
     private FangConfig settings;
     private Difficulty difficulty;
     private HurtByTargetGoal retaliation;
@@ -70,12 +86,12 @@ public final class FangSquadronLeader extends Monster implements GeoEntity {
     private void applySettings() {
         FangConfig next = MobConfigs.FANG_SQUADRON_LEADER.get();
         difficulty = DifficultyConfig.current();
-        next.attributes().apply(this, difficulty);
+        applyAttributes(next.attributes(), next.behavior().night(), difficulty);
         if (settings == null || !settings.behavior().equals(next.behavior())) {
             targetSelector.removeGoal(retaliation);
             targetSelector.removeGoal(hunt);
             if (next.behavior().retaliate()) targetSelector.addGoal(1, retaliation);
-            if (next.behavior().targetPlayers()) targetSelector.addGoal(2, hunt);
+            if (next.behavior().attackOnSight()) targetSelector.addGoal(2, hunt);
         }
         settings = next;
     }
@@ -89,7 +105,7 @@ public final class FangSquadronLeader extends Monster implements GeoEntity {
     @Override
     public void tick() {
         if (!level().isClientSide && (settings != MobConfigs.FANG_SQUADRON_LEADER.get()
-                || difficulty != DifficultyConfig.current())) applySettings();
+                || nightChanged() || difficulty != DifficultyConfig.current())) applySettings();
         super.tick();
     }
 
@@ -99,6 +115,11 @@ public final class FangSquadronLeader extends Monster implements GeoEntity {
         builder.define(ACTION, 0);
         builder.define(START, 0L);
     }
+
+    @Override protected Maggotloaf loafSettings() { return settings.behavior().maggotloaf(); }
+    @Override protected Alert alertSettings() { return settings.behavior().alert(); }
+
+    @Override protected boolean canCamp() { return super.canCamp() && action() == Action.IDLE; }
 
     public Action action() { return ACTIONS[entityData.get(ACTION)]; }
     int age() { return (int)(level().getGameTime() - entityData.get(START)); }
@@ -169,7 +190,7 @@ public final class FangSquadronLeader extends Monster implements GeoEntity {
         }
         if (!valid) {
             if (current == Action.READY) begin(Action.SHEATHE);
-            else getNavigation().stop();
+            else if (!camping() && !pursuingLoaf()) getNavigation().stop();
             return;
         }
         double distance = distanceTo(target);

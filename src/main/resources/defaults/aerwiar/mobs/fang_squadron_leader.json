@@ -6,7 +6,33 @@
     "knockback_resistance": 0.35,
     "follow_range_blocks": 32
   },
-  "behavior": { "target_players": true, "retaliate": true, "pursuit_speed_multiplier": 1.15 },
+  "behavior": {
+    "attack_on_sight": false,
+    "retaliate": true,
+    "pursuit_speed_multiplier": 1.15,
+    "maggotloaf": {
+      "eat_enabled": true,
+      "search_radius_blocks": 8,
+      "pickup_range_blocks": 2.75,
+      "approach_carriers": true,
+      "surround_holders": true,
+      "attack_eaters": true,
+      "notice_radius_blocks": 16,
+      "circle_radius_blocks": 2.5,
+      "speed_multiplier": 1.1
+    },
+    "night": {
+      "campfire_enabled": true,
+      "slab_seating_enabled": true,
+      "cooking_enabled": true,
+      "search_radius_blocks": 10,
+      "weakness_enabled": true,
+      "health_multiplier": 0.8,
+      "speed_multiplier": 0.75,
+      "armor_multiplier": 0.5
+    },
+    "alert": { "enabled": true, "radius_blocks": 24 }
+  },
   "attacks": {
     "swipe": { "enabled": true, "damage": 9, "range_blocks": 3, "cooldown_ticks": 10 },
     "combo": { "enabled": true, "damage": 6, "range_blocks": 3, "cooldown_ticks": 18 },

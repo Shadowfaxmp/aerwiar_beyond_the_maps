@@ -12,3 +12,8 @@
 - Validate ranges, identifiers, and relationships with field paths. Add defaults without overwriting user values. Keep the last valid settings on failure. Read cached settings in gameplay code and never perform config I/O on entity ticks.
 - Keep gameplay server-authoritative. Apply `DifficultyConfig.current()` once to base values, preserve health fraction and attribute modifiers on reload, and synchronize client-visible timing and playback through entity data. Keep Normal equivalent to the creature's documented defaults.
 - Use Minecraft loot tables and NeoForge biome modifiers with biome tags. For configurable natural spawns, use `aerwiar:configured_spawns` and `SpawnGroup`. Document reload, respawn, and restart requirements when changing settings.
+
+# Fangs
+
+- Treat requests about Fangs as infantry only unless the user explicitly mentions the Fang Squadron Leader. Preserve leader behavior, settings and animations when editing shared code.
+- Keep shared Java files in `entity/fang`, with separate `infantry` and `squadronleader` packages for their respective entities, configurations and animation logic.

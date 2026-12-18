@@ -1,19 +1,23 @@
 package com.micah.aerwiar;
 
-import com.micah.aerwiar.entity.fang.client.FangRenderer;
-import com.micah.aerwiar.entity.fang.client.SpearRenderer;
 import com.micah.aerwiar.entity.ModEntities;
+import com.micah.aerwiar.entity.fang.infantry.FangArrow;
+import com.micah.aerwiar.entity.fang.infantry.client.FangInfantryRenderer;
+import com.micah.aerwiar.entity.fang.squadronleader.client.FangRenderer;
+import com.micah.aerwiar.entity.fang.client.SpearRenderer;
 import com.micah.aerwiar.entity.rockroach.client.RockroachRenderer;
 import com.micah.aerwiar.entity.thwap.client.ThwapRenderer;
 import com.micah.aerwiar.entity.toothycow.client.ToothyCowRenderer;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.ArrowRenderer;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
@@ -31,7 +35,13 @@ public class AerwiarClient {
 
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.FANG.get(), FangInfantryRenderer::new);
         event.registerEntityRenderer(ModEntities.FANG_SQUADRON_LEADER.get(), FangRenderer::new);
+        event.registerEntityRenderer(ModEntities.FANG_ARROW.get(), context -> new ArrowRenderer<FangArrow>(context) {
+            @Override public ResourceLocation getTextureLocation(FangArrow arrow) {
+                return ResourceLocation.withDefaultNamespace("textures/entity/projectiles/arrow.png");
+            }
+        });
         event.registerEntityRenderer(ModEntities.FANG_SPEAR.get(), SpearRenderer::new);
         event.registerEntityRenderer(ModEntities.TOOTHY_COW.get(), ToothyCowRenderer::new);
         event.registerEntityRenderer(ModEntities.GARGON_ROCKROACH.get(), RockroachRenderer::new);

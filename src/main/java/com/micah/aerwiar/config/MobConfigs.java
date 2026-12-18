@@ -1,6 +1,7 @@
 package com.micah.aerwiar.config;
 
-import com.micah.aerwiar.entity.fang.FangConfig;
+import com.micah.aerwiar.entity.fang.infantry.FangInfantryConfig;
+import com.micah.aerwiar.entity.fang.squadronleader.FangConfig;
 import com.micah.aerwiar.Aerwiar;
 import com.micah.aerwiar.entity.rockroach.RockroachConfig;
 import com.micah.aerwiar.entity.thwap.ThwapConfig;
@@ -31,6 +32,7 @@ public final class MobConfigs {
     public static final MobConfigFile<RockroachConfig> GARGON_ROCKROACH =
             register("gargon_rockroach", RockroachConfig.class);
 
+    public static final MobConfigFile<FangInfantryConfig> FANG = register("fang", FangInfantryConfig.class);
     public static final MobConfigFile<FangConfig> FANG_SQUADRON_LEADER =
             register("fang_squadron_leader", FangConfig.class);
 

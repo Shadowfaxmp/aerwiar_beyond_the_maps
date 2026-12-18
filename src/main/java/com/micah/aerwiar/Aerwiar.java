@@ -16,6 +16,8 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CarpetBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
@@ -38,6 +40,10 @@ public class Aerwiar {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
     // Create a Deferred Register to hold Items which will all be registered under the "aerwiar" namespace
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+    public static final DeferredBlock<MaggotloafBlock> MAGGOTLOAF_BLOCK =
+            BLOCKS.register("maggotloaf", MaggotloafBlock::new);
+    public static final DeferredItem<BlockItem> MAGGOTLOAF =
+            ITEMS.register("maggotloaf", () -> new MaggotloafItem(MAGGOTLOAF_BLOCK.get()));
     public static final DeferredItem<Item> BURLAP_SACK =
             ITEMS.registerSimpleItem("burlap_sack", new Item.Properties().stacksTo(1));
     // Keep the original filled item ID so previously captured Thwaps can be released.
@@ -48,6 +54,9 @@ public class Aerwiar {
 
     public static final DeferredBlock<BurrowBlock> THWAP_BURROW_GRASS =
             BLOCKS.register("thwap_burrow_grass", BurrowBlock::new);
+    public static final DeferredBlock<CarpetBlock> THWAP_HOLE =
+            BLOCKS.register("thwap_hole", () -> new CarpetBlock(
+                    BlockBehaviour.Properties.of().noCollission().noOcclusion().noLootTable().sound(SoundType.GRASS)));
 
     // Creates a new Block with the id "aerwiar:example_block", combining the namespace and path
     public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", BlockBehaviour.Properties.of().mapColor(MapColor.STONE));
@@ -67,6 +76,8 @@ public class Aerwiar {
                 output.accept(ModEntities.GARGON_ROCKROACH_EGG.get());
                 output.accept(ModEntities.GARDEN_THWAP_EGG.get());
                 output.accept(BURLAP_SACK.get());
+                output.accept(MAGGOTLOAF.get());
+                output.accept(ModEntities.FANG_EGG.get());
                 output.accept(ModEntities.FANG_SQUADRON_LEADER_EGG.get());
             }).build());
 
@@ -91,6 +102,7 @@ public class Aerwiar {
             event.accept(ModEntities.TOOTHY_COW_EGG);
             event.accept(ModEntities.GARGON_ROCKROACH_EGG);
             event.accept(ModEntities.GARDEN_THWAP_EGG);
+            event.accept(ModEntities.FANG_EGG);
             event.accept(ModEntities.FANG_SQUADRON_LEADER_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
