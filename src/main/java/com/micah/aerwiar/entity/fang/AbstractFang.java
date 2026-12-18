@@ -60,6 +60,8 @@ public abstract class AbstractFang extends Monster {
             SynchedEntityData.defineId(AbstractFang.class, EntityDataSerializers.LONG);
     protected static final int SIT_TICKS = 24;
     Night night;
+    protected AbstractFang campHost() { return this; }
+    public final BlockPos campfirePosition() { return campGoal.firePosition(); }
     private boolean nighttime;
     private int unseenTicks;
     @Nullable private UUID pendingPlayer;

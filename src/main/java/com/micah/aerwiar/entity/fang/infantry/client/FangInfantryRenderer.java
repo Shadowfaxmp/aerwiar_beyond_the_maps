@@ -59,7 +59,7 @@ public final class FangInfantryRenderer extends GeoEntityRenderer<Fang> {
         if (role == Fang.Role.SPEAR) {
             SpearRenderer.draw(pose, buffers, light);
         } else {
-            pose.mulPose(Axis.YP.rotationDegrees(90));
+            pose.mulPose(Axis.YP.rotationDegrees(role == Fang.Role.AXE ? -90 : 90));
             pose.mulPose(Axis.ZP.rotationDegrees(role == Fang.Role.BOW ? -45 : 45));
             pose.scale(1.25F, 1.25F, 1.25F);
             if (role != Fang.Role.BOW) pose.translate(0.29, 0.29, 0);

@@ -1,4 +1,13 @@
 {
+  "spawning": {
+    "enabled": true,
+    "first_day": 5,
+    "min_interval_ticks": 12000,
+    "max_interval_ticks": 13199,
+    "chance": 0.26,
+    "min_infantry": 5,
+    "max_infantry": 15
+  },
   "attributes": {
     "max_health": 80,
     "armor": 4,
@@ -7,6 +16,7 @@
     "follow_range_blocks": 32
   },
   "behavior": {
+    "travel": { "enabled": true, "interval_ticks": 3600, "distance_blocks": 50, "speed_multiplier": 1.0 },
     "attack_on_sight": false,
     "retaliate": true,
     "pursuit_speed_multiplier": 1.15,

@@ -12,14 +12,16 @@ public record FangInfantryConfig(MobAttributes attributes, Behavior behavior, At
     public record Spawning(int minRottenFlesh, int maxRottenFlesh) {}
     public record Animations(boolean campGesturesEnabled, int gestureIntervalTicks, boolean sniffEnabled,
                              int sniffRadiusBlocks, int sniffIntervalTicks) {}
-    public record Behavior(boolean attackOnSight, boolean retaliate, AbstractFang.Night night, AbstractFang.Maggotloaf maggotloaf, AbstractFang.Alert alert,
+    public record Squad(boolean followLeader, int regroupBlocks, boolean campRoles, int lookoutBlocks, boolean huntAnimals) {}
+    public record Behavior(Squad squad, boolean attackOnSight, boolean retaliate, AbstractFang.Night night, AbstractFang.Maggotloaf maggotloaf, AbstractFang.Alert alert,
                            boolean wander, double wanderSpeedMultiplier, boolean lookAround, Warning warning,
                            double pursuitSpeedMultiplier, boolean huntZombiesAtNight, boolean collectRottenFlesh) {}
     public record Warning(boolean enabled, double rangeBlocks, int intervalTicks) {}
     public record Attacks(Melee melee, Melee axe, Ranged bow, Ranged spear) {}
-    public record Melee(boolean enabled, double damage, int cooldownTicks) {
+    public record Melee(boolean enabled, double damage, double rangeBlocks, int cooldownTicks) {
         void validate(String path) {
             range(path + ".damage", damage, 0, 2048);
+            range(path + ".range_blocks", rangeBlocks, 1, 8);
             range(path + ".cooldown_ticks", cooldownTicks, 1, 12000);
         }
     }
@@ -36,6 +38,8 @@ public record FangInfantryConfig(MobAttributes attributes, Behavior behavior, At
     @Override
     public void validate() {
         attributes.validate();
+        range("behavior.squad.regroup_blocks", behavior.squad().regroupBlocks(), 12, 48);
+        range("behavior.squad.lookout_blocks", behavior.squad().lookoutBlocks(), 5, behavior.squad().regroupBlocks() - 3);
         range("spawning.min_rotten_flesh", spawning.minRottenFlesh(), 0, 64);
         range("spawning.max_rotten_flesh", spawning.maxRottenFlesh(), spawning.minRottenFlesh(), 64);
         range("animations.gesture_interval_ticks", animations.gestureIntervalTicks(), 40, 12000);

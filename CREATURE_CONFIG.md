@@ -52,7 +52,7 @@ Reloading updates existing Rockroaches without respawning them. A spray already 
 
 ## Fang infantry
 
-Rebuild and restart to install the Fang. Use the Fang spawn egg or `/summon aerwiar:fang`. There are no natural spawn rules. Each Fang keeps its skin and cosmetic equipment across saves. Armor appearance has no effect on the armor attribute.
+Rebuild and restart to install the Fang. Use the Fang spawn egg or `/summon aerwiar:fang`. Infantry spawn naturally in squadrons. Each Fang keeps its skin and cosmetic equipment across saves. Armor appearance has no effect on the armor attribute.
 
 Infantry and leaders attack players who hurt them, provoke a squad alert or eat Maggotloaf in sight. Set `behavior.attack_on_sight` to true for either type to make it hunt players again. This replaces `target_players`, which is ignored in older files. Idle archers raise their bows without firing when they spot a player within 12 blocks. Adjust or disable this gesture under `behavior.warning`.
 
@@ -60,12 +60,12 @@ Each infantry Fang has equal odds of four roles based on its spawn UUID. The rol
 
 | Role | Attack setting | Normal damage | Cooldown in ticks | Reach |
 | --- | --- | ---: | ---: | --- |
-| Swordsman | `attacks.melee` | 5 | 24 | Melee |
-| Axeman | `attacks.axe` | 7 | 36 | Melee |
-| Archer | `attacks.bow` | 4 | 40 | 14 blocks |
-| Spear thrower | `attacks.spear` | 6 | 48 | 10 blocks |
+| Swordsman | `attacks.melee` | 5 | 24 | 3.25 blocks |
+| Axeman | `attacks.axe` | 7 | 36 | 3.5 blocks |
+| Archer | `attacks.bow` | 4 | 40 | 20 blocks |
+| Spear thrower | `attacks.spear` | 6 | 48 | 15 blocks |
 
-Edit `config/aerwiar/mobs/fang.json` using the [bundled defaults](src/main/resources/defaults/aerwiar/mobs/fang.json). Each attack has an `enabled` switch. Disabling an attack leaves that role unable to strike. Run `/aerwiar reload` to update existing Fangs without respawning them. Active cooldowns keep their deadlines.
+Edit `config/aerwiar/mobs/fang.json` using the [bundled defaults](src/main/resources/defaults/aerwiar/mobs/fang.json). Each attack has an `enabled` switch and a `range_blocks` limit checked at windup and impact. Existing configs keep their bow and spear ranges. Set them to 20 and 15 respectively to match the new defaults. Disabling an attack leaves that role unable to strike. Run `/aerwiar reload` to update existing Fangs without respawning them. Active cooldowns keep their deadlines.
 
 Both infantry and Squadron Leaders use their own `behavior.alert.enabled` and `behavior.alert.radius_blocks` to control outgoing alerts. By default a new target alerts allies within 24 blocks. Allies must be able to attack the target within their follow range. Receiving an alert does not relay it. Disabling player detection or retaliation leaves assistance available.
 
@@ -91,9 +91,11 @@ Adjust `behavior.maggotloaf` in each Fang file. The switches are `eat_enabled`, 
 
 ### Night behavior for both Fang types
 
-From tick 13000 until 23000 in dimensions with skylight, idle infantry and squadron leaders seek a campfire within 10 blocks. They relight dry fires or place a lit campfire on clear, supported ground when mob griefing allows it. When they settle in, each Fang has an equal chance to stand, sit on the ground, or place a polished blackstone slab and sit on it. If placement is blocked or mob griefing is off, the slab choice falls back to ground sitting. Fires and slabs remain after the Fangs leave.
+From tick 13000 until 23000 in dimensions with skylight, nearby infantry divide camp duties independently of their weapons. One builder sets up a shared fire. Armed lookouts face outward about 9 blocks from camp. Hunters pursue food. The rest can share the fire with the leader. A full fire no longer triggers extra construction. The group reassigns duties as nearby membership changes. A lone infantry Fang can both build and hunt.
 
-Infantry spawn with 0–4 rotten flesh in a persistent three-slot inventory. At night they hunt ordinary zombies while they have room. They stop hunting at dawn. With mob griefing enabled, infantry collect dropped rotten flesh and spend one piece per campfire visit when a cooking slot opens. Empty-handed infantry can still camp. Squadron leaders continue to supply their own portion. Players can use the same recipe on a campfire or soul campfire. After 600 ticks (30 seconds), the fire drops one placeable Maggotloaf.
+Campers seek a fire within 10 blocks. They can relight dry fires when mob griefing allows it. The builder needs clear, supported ground and the same permission. A leader without nearby infantry can build independently. When they settle in, each Fang has an equal chance to stand, sit on the ground, or place a polished blackstone slab and sit on it. If placement is blocked or mob griefing is off, the slab choice falls back to ground sitting. Fires and slabs remain after the Fangs leave.
+
+Infantry spawn with 0–4 rotten flesh in a persistent three-slot inventory. At night hunters pursue ordinary zombies while they have room. They also hunt adult chickens and rabbits and eat dropped raw chicken and rabbit when mob griefing allows pickup. Named or leashed animals are exempt. Unnamed animals in farms can be targeted. Set `behavior.squad.hunt_animals` to false in `fang.json` to disable animal hunting and meat pickup. They stop hunting at dawn. With mob griefing enabled, infantry collect dropped rotten flesh and spend one piece per campfire visit when a cooking slot opens. Empty-handed infantry can still camp. Squadron leaders continue to supply their own portion. Players can use the same recipe on a campfire or soul campfire. After 600 ticks (30 seconds), the fire drops one placeable Maggotloaf.
 
 In `fang.json`, change `behavior.hunt_zombies_at_night` and `behavior.collect_rotten_flesh` independently with `/aerwiar reload`. The inclusive `spawning.min_rotten_flesh` and `spawning.max_rotten_flesh` settings apply only to new spawns after reload. Existing infantry start empty on upgrade and keep their supplies across saves.
 
@@ -101,9 +103,25 @@ Under `behavior.night`, disable `slab_seating_enabled` to split the next choice 
 
 Both `fang.json` and `fang_squadron_leader.json` have a `behavior.night` section. Set `campfire_enabled` and `search_radius_blocks` to control camping. Independently, `weakness_enabled` applies `health_multiplier` (0.8), `speed_multiplier` (0.75) and `armor_multiplier` (0.5) all night, even by a fire. Health stays at the same percentage when maximum health changes. After installing the update and restarting once, use `/aerwiar reload` to apply settings to existing Fangs without respawning them.
 
+## Fang squadron spawns
+
+Run `/aerwiar spawn_fang_squadron` as a player with permission level 2. It tries up to 16 locations around you in your dimension and reports the leader's coordinates and infantry count. It bypasses the automatic schedule, switches, village exclusion and chance roll. Peaceful difficulty and unsuitable terrain still prevent spawning.
+
+- Automatic squadrons use a separate Overworld patrol timer. Mob and patrol spawning must be on and monsters allowed. Starting on day 5 (120,000 world time), daytime checks have a 26% chance on Normal, compared with vanilla's 20%. Checks are 12,000–13,199 ticks apart. Aerwiar's spawn frequency multiplier scales the chance up to 100%.
+- A random player is selected. Spectators and players close to a village fail the attempt. The leader's position is offset 24–47 blocks independently along X and Z in either direction. The area must be loaded. Members need clear, supported surface positions in biomes allowing patrols with block light at most 8.
+- Each success places one leader and 5–15 infantry within 8 blocks along each horizontal axis. The group needs room for everyone.
+
+Rebuild and restart to install. Edit `spawning` in `config/aerwiar/mobs/fang_squadron_leader.json` and use `/aerwiar reload`. Set `enabled` to false to stop automatic squadrons. Interval changes apply when scheduling the next check. Existing Fangs need no respawn.
+
+### Squadron movement
+
+Infantry remember their leader across saves. Unassigned infantry can join a nearby leader. Idle troops start regrouping at 24 blocks and follow until within 12 blocks. At night they gather closer. Combat can draw them farther away. In `fang.json`, adjust `behavior.squad.follow_leader`, `regroup_blocks`, `camp_roles` and `lookout_blocks`.
+
+Idle leaders choose a random daytime destination about 50 blocks away every 3 minutes. Terrain can shorten a trip. Combat and nightfall interrupt travel. In `fang_squadron_leader.json`, adjust `behavior.travel.enabled`, `interval_ticks` (3600), `distance_blocks` and `speed_multiplier`. Rebuild and restart once to install the AI. After that, use `/aerwiar reload` without respawning. New travel intervals apply when scheduling the next trip.
+
 ## Fang Squadron Leader
 
-Rebuild and restart once to install the entity, then use `/summon aerwiar:fang_squadron_leader`. The leader has no natural spawn rules. Edit [the defaults](src/main/resources/defaults/aerwiar/mobs/fang_squadron_leader.json) through `config/aerwiar/mobs/fang_squadron_leader.json` and run `/aerwiar reload`. Existing leaders update without respawning or restarting. Active cooldowns keep their deadlines.
+Use `/summon aerwiar:fang_squadron_leader` for a lone leader. Edit [the defaults](src/main/resources/defaults/aerwiar/mobs/fang_squadron_leader.json) through `config/aerwiar/mobs/fang_squadron_leader.json` and run `/aerwiar reload`. Existing leaders update without respawning or restarting. Active cooldowns keep their deadlines.
 
 On Normal, the leader has 80 health. Within 3 blocks it alternates a 9-point swipe with a three-hit combo dealing 6 points per hit. It lunges out to 4.5 blocks and throws a 10-point spear out to 22 blocks. Each attack has its own switch, damage, reach and recovery cooldown. The leader checks reach and visibility again at contact or release. Spears cannot be collected.
 

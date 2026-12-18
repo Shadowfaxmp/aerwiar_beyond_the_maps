@@ -15,6 +15,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.phys.Vec3;
+import java.util.EnumSet;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
@@ -64,12 +68,66 @@ public final class FangSquadronLeader extends AbstractFang implements GeoEntity 
     private Difficulty difficulty;
     private HurtByTargetGoal retaliation;
     private NearestAttackableTargetGoal<Player> hunt;
+    private final TravelGoal travel = new TravelGoal();
+
+    private final class TravelGoal extends Goal {
+        private Vec3 destination;
+        private int nextTrip;
+        private int deadline;
+        private int nextStep;
+
+        TravelGoal() { setFlags(EnumSet.of(Flag.MOVE)); }
+
+        private boolean available() {
+            return settings.behavior().travel().enabled() && !isColdNight() && canCamp();
+        }
+
+        @Override public boolean canUse() {
+            if (!available()) return false;
+            if (nextTrip == 0) nextTrip = tickCount + settings.behavior().travel().intervalTicks();
+            return tickCount >= nextTrip;
+        }
+
+        @Override public void start() {
+            var options = settings.behavior().travel();
+            double angle = random.nextDouble() * Math.PI * 2;
+            destination = position().add(Math.cos(angle) * options.distanceBlocks(), 0,
+                    Math.sin(angle) * options.distanceBlocks());
+            nextTrip = tickCount + options.intervalTicks();
+            deadline = tickCount + options.distanceBlocks() * 20;
+            nextStep = tickCount;
+        }
+
+        @Override public boolean canContinueToUse() {
+            return destination != null && available() && tickCount < deadline
+                    && destination.subtract(position()).horizontalDistanceSqr() > 16;
+        }
+
+        @Override public void tick() {
+            if (!getNavigation().isDone() || tickCount < nextStep) return;
+            nextStep = tickCount + 20;
+            // Use short, walkable waypoints within the leader's pathfinding range.
+            var aim = new Vec3(destination.x, getY(), destination.z);
+            var step = distanceToSqr(aim) <= 144 ? aim
+                    : DefaultRandomPos.getPosTowards(FangSquadronLeader.this, 12, 5, aim, Math.PI / 5);
+            if (step != null) getNavigation().moveTo(step.x, step.y, step.z, settings.behavior().travel().speedMultiplier());
+        }
+
+        @Override public void stop() {
+            destination = null;
+            getNavigation().stop();
+        }
+    }
+
     private int cooldown;
     private boolean comboNext;
 
     public FangSquadronLeader(EntityType<? extends FangSquadronLeader> type, Level level) {
         super(type, level);
-        if (!level.isClientSide) applySettings();
+        if (!level.isClientSide) {
+            applySettings();
+            goalSelector.addGoal(3, travel);
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -190,7 +248,7 @@ public final class FangSquadronLeader extends AbstractFang implements GeoEntity 
         }
         if (!valid) {
             if (current == Action.READY) begin(Action.SHEATHE);
-            else if (!camping() && !pursuingLoaf()) getNavigation().stop();
+            else if (!camping() && !pursuingLoaf() && travel.destination == null) getNavigation().stop();
             return;
         }
         double distance = distanceTo(target);

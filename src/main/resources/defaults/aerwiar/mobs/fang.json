@@ -8,6 +8,7 @@
   },
   "spawning": { "min_rotten_flesh": 0, "max_rotten_flesh": 4 },
   "behavior": {
+    "squad": { "follow_leader": true, "regroup_blocks": 24, "camp_roles": true, "lookout_blocks": 9, "hunt_animals": true },
     "hunt_zombies_at_night": true,
     "collect_rotten_flesh": true,
     "attack_on_sight": false,
@@ -48,9 +49,9 @@
     "sniff_interval_ticks": 200
   },
   "attacks": {
-    "melee": { "enabled": true, "damage": 5, "cooldown_ticks": 24 },
-    "axe": { "enabled": true, "damage": 7, "cooldown_ticks": 36 },
-    "bow": { "enabled": true, "damage": 4, "range_blocks": 14, "cooldown_ticks": 40, "speed_blocks_per_tick": 1.6 },
-    "spear": { "enabled": true, "damage": 6, "range_blocks": 10, "cooldown_ticks": 48, "speed_blocks_per_tick": 1.5 }
+    "melee": { "enabled": true, "damage": 5, "range_blocks": 3.25, "cooldown_ticks": 24 },
+    "axe": { "enabled": true, "damage": 7, "range_blocks": 3.5, "cooldown_ticks": 36 },
+    "bow": { "enabled": true, "damage": 4, "range_blocks": 20, "cooldown_ticks": 40, "speed_blocks_per_tick": 1.6 },
+    "spear": { "enabled": true, "damage": 6, "range_blocks": 15, "cooldown_ticks": 48, "speed_blocks_per_tick": 1.5 }
   }
 }

@@ -9,7 +9,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Zombie;
+import com.micah.aerwiar.entity.fang.squadronleader.FangSquadronLeader;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.neoforged.neoforge.event.EventHooks;
@@ -134,6 +135,19 @@ public final class Fang extends AbstractFang implements GeoEntity {
     };
     private Goal wander;
     private final PlacedLoafGoal placedLoaf = new PlacedLoafGoal(this);
+    final FangSquadGoal squad = new FangSquadGoal(this);
+
+    public void joinSquad(FangSquadronLeader leader) { squad.join(leader); }
+    FangInfantryConfig.Squad squadSettings() { return settings.behavior().squad(); }
+    double regroupSpeed() { return settings.behavior().pursuitSpeedMultiplier(); }
+    public boolean campNight() { return isColdNight() && settings.behavior().night().campfireEnabled(); }
+    @Override protected AbstractFang campHost() { return squad.campHost(); }
+    public boolean buildsCamp() {
+        return squad.duty() == FangSquadGoal.Duty.SOLO || squad.duty() == FangSquadGoal.Duty.BUILDER;
+    }
+
+    @Override protected boolean canCamp() { return super.canCamp() && !squad.lookout(); }
+
     private final Goal combat = new CombatGoal();
     private long nextWarning;
     private FangInfantryConfig settings;
@@ -146,8 +160,9 @@ public final class Fang extends AbstractFang implements GeoEntity {
             goalSelector.addGoal(0, new FloatGoal(this));
             goalSelector.addGoal(1, combat);
             goalSelector.addGoal(1, placedLoaf);
-            goalSelector.addGoal(1, new CollectFleshGoal());
-            targetSelector.addGoal(3, new ZombieHuntGoal());
+            goalSelector.addGoal(1, new CollectFoodGoal());
+            goalSelector.addGoal(1, squad);
+            targetSelector.addGoal(3, new FoodHuntGoal());
             applySettings();
         }
     }
@@ -177,14 +192,23 @@ public final class Fang extends AbstractFang implements GeoEntity {
         inventory.removeAllItems().forEach(this::spawnAtLocation);
     }
 
-    private final class ZombieHuntGoal extends NearestAttackableTargetGoal<Zombie> {
-        ZombieHuntGoal() {
-            super(Fang.this, Zombie.class, 10, true, false, entity -> entity.getType() == EntityType.ZOMBIE);
+    private boolean prey(LivingEntity entity) {
+        if (!squad.inRange(entity)) return false;
+        if (entity.getType() == EntityType.ZOMBIE) return settings.behavior().huntZombiesAtNight()
+                && inventory.canAddItem(Items.ROTTEN_FLESH.getDefaultInstance());
+        return squad.duty() == FangSquadGoal.Duty.HUNTER && squadSettings().huntAnimals()
+                && (entity.getType() == EntityType.RABBIT || entity.getType() == EntityType.CHICKEN)
+                && entity instanceof Animal animal && !animal.isBaby() && !animal.isLeashed() && !animal.hasCustomName();
+    }
+
+    private final class FoodHuntGoal extends NearestAttackableTargetGoal<LivingEntity> {
+        FoodHuntGoal() {
+            super(Fang.this, LivingEntity.class, 10, true, false, Fang.this::prey);
         }
 
         private boolean hunting() {
-            return settings.behavior().huntZombiesAtNight() && isColdNight()
-                    && inventory.canAddItem(Items.ROTTEN_FLESH.getDefaultInstance())
+            return isColdNight() && (squad.duty() == FangSquadGoal.Duty.HUNTER || squad.duty() == FangSquadGoal.Duty.SOLO)
+                    && squad.inRange(Fang.this)
                     && (ranged() == null ? melee().enabled() : ranged().enabled());
         }
 
@@ -198,7 +222,7 @@ public final class Fang extends AbstractFang implements GeoEntity {
         }
 
         @Override public boolean canContinueToUse() {
-            return getTarget() == target && hunting() && super.canContinueToUse();
+            return getTarget() == target && hunting() && prey(target) && super.canContinueToUse();
         }
 
         @Override public void stop() {
@@ -207,20 +231,24 @@ public final class Fang extends AbstractFang implements GeoEntity {
         }
     }
 
-    private final class CollectFleshGoal extends Goal {
+    private final class CollectFoodGoal extends Goal {
         private ItemEntity drop;
         private int nextSearch;
         private int deadline;
 
-        CollectFleshGoal() { setFlags(EnumSet.of(Flag.MOVE)); }
+        CollectFoodGoal() { setFlags(EnumSet.of(Flag.MOVE)); }
 
         private boolean available(ItemEntity item) {
-            return item.isAlive() && !item.hasPickUpDelay() && item.getItem().is(Items.ROTTEN_FLESH)
-                    && inventory.canAddItem(item.getItem()) && hasLineOfSight(item);
+            if (!item.isAlive() || item.hasPickUpDelay() || !squad.inRange(item) || squad.lookout()) return false;
+            var stack = item.getItem();
+            boolean meat = squad.duty() == FangSquadGoal.Duty.HUNTER && squadSettings().huntAnimals()
+                    && (stack.is(Items.CHICKEN) || stack.is(Items.RABBIT));
+            return (meat || stack.is(Items.ROTTEN_FLESH) && settings.behavior().collectRottenFlesh()
+                    && inventory.canAddItem(stack)) && hasLineOfSight(item);
         }
 
         @Override public boolean canUse() {
-            if (getTarget() != null || tickCount < nextSearch || !settings.behavior().collectRottenFlesh()) return false;
+            if (getTarget() != null || tickCount < nextSearch || squad.lookout()) return false;
             nextSearch = tickCount + 20;
             if (!EventHooks.canEntityGrief(level(), Fang.this)) return false;
             double range = getAttributeValue(Attributes.FOLLOW_RANGE);
@@ -232,8 +260,7 @@ public final class Fang extends AbstractFang implements GeoEntity {
         @Override public void start() { deadline = tickCount + 160; }
 
         @Override public boolean canContinueToUse() {
-            return getTarget() == null && tickCount < deadline && settings.behavior().collectRottenFlesh()
-                    && available(drop);
+            return getTarget() == null && tickCount < deadline && available(drop);
         }
 
         @Override public void tick() {
@@ -244,7 +271,11 @@ public final class Fang extends AbstractFang implements GeoEntity {
             }
             if (available(drop) && EventHooks.canEntityGrief(level(), Fang.this)) {
                 int count = drop.getItem().getCount();
-                var left = inventory.addItem(drop.getItem());
+                var left = drop.getItem();
+                if (left.is(Items.ROTTEN_FLESH)) left = inventory.addItem(left);
+                else {
+                    eat(level(), left);
+                }
                 take(drop, count - left.getCount());
                 if (left.isEmpty()) drop.discard();
                 else drop.setItem(left);
@@ -351,8 +382,8 @@ public final class Fang extends AbstractFang implements GeoEntity {
             setYBodyRot(getYRot());
             var shot = ranged();
             boolean enabled = shot == null ? melee().enabled() : shot.enabled();
-            boolean inReach = hasLineOfSight(target) && (shot == null ? isWithinMeleeAttackRange(target)
-                    : distanceTo(target) <= shot.rangeBlocks());
+            double reach = shot == null ? melee().rangeBlocks() : shot.rangeBlocks();
+            boolean inReach = hasLineOfSight(target) && distanceToSqr(target) <= reach * reach;
             long now = level().getGameTime();
             if (windingUp != null) {
                 if (now < impact) return;
@@ -393,20 +424,25 @@ public final class Fang extends AbstractFang implements GeoEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if (squad.leaderId != null) tag.putUUID("SquadLeader", squad.leaderId);
         tag.put("Inventory", inventory.createTag(registryAccess()));
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        squad.leaderId = tag.hasUUID("SquadLeader") ? tag.getUUID("SquadLeader") : null;
         inventory.fromTag(tag.getList("Inventory", Tag.TAG_COMPOUND), registryAccess());
         if (!level().isClientSide) applySettings();
     }
 
     @Override
     public void tick() {
-        if (!level().isClientSide && (settings != MobConfigs.FANG.get()
-                || nightChanged() || difficulty != DifficultyConfig.current())) applySettings();
+        if (level() instanceof ServerLevel server) {
+            boolean changed = settings != MobConfigs.FANG.get() || nightChanged() || difficulty != DifficultyConfig.current();
+            if (changed) applySettings();
+            if (changed || tickCount % 20 == 0) squad.update(server);
+        }
         super.tick();
     }
 

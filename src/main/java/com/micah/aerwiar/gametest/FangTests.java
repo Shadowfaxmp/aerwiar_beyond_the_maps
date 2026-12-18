@@ -6,6 +6,7 @@ import com.micah.aerwiar.entity.ModEntities;
 import com.micah.aerwiar.entity.fang.infantry.Fang;
 import com.micah.aerwiar.entity.fang.infantry.FangArrow;
 import com.micah.aerwiar.entity.fang.FangSpear;
+import com.micah.aerwiar.entity.fang.FangSquadronSpawner;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,6 +36,40 @@ import static com.micah.aerwiar.entity.fang.squadronleader.FangSquadronLeader.Ac
 @GameTestHolder(Aerwiar.MODID)
 @PrefixGameTestTemplate(false)
 public class FangTests {
+    @GameTest(template = "gametest/pasture", skyAccess = true, batch = "squad_camp", timeoutTicks = 360)
+    public void fangSquadronSpawnsTogether(GameTestHelper h) {
+        var level = h.getLevel();
+        var center = h.absolutePos(new BlockPos(10, 2, 4));
+        int count = FangSquadronSpawner.spawnAt(level, center);
+        var area = new AABB(center).inflate(5, 12, 5);
+        var leaders = level.getEntities(ModEntities.FANG_SQUADRON_LEADER.get(), area, entity -> true);
+        var infantry = level.getEntities(ModEntities.FANG.get(), area, entity -> true);
+        h.assertTrue(leaders.size() == 1, "Expected one squadron leader");
+        h.assertTrue(infantry.size() >= 5 && infantry.size() <= 15 && infantry.size() == count - 1,
+                "Expected the entire squad of 5-15 infantry");
+        long before = level.getDayTime();
+        leaders.getFirst().setPersistenceRequired();
+        infantry.forEach(fang -> fang.setPersistenceRequired());
+        level.setDayTime(18000);
+        h.runAfterDelay(160, () -> {
+            var leader = leaders.getFirst();
+            long fires = BlockPos.betweenClosedStream(leader.blockPosition().offset(-12, -3, -12),
+                    leader.blockPosition().offset(12, 3, 12)).filter(p -> level.getBlockState(p).is(Blocks.CAMPFIRE)).count();
+            h.assertTrue(fires == 1, "Expected one fire for the squad, found " + fires);
+            h.assertTrue(infantry.stream().filter(Fang::buildsCamp).count() == 1, "Expected a single camp builder");
+            h.assertTrue(infantry.stream().anyMatch(fang -> fang.isAggressive() && fang.getTarget() == null
+                    && fang.weaponVisible() && !fang.isSeated()), "Expected an armed lookout");
+            var chicken = h.spawn(EntityType.CHICKEN, 7, 2, 4);
+            chicken.setNoAi(true);
+            chicken.moveTo(leader.getX() + 3, leader.getY(), leader.getZ());
+            h.startSequence().thenWaitUntil(() -> {
+                long hunters = infantry.stream().filter(fang -> fang.getTarget() == chicken).count();
+                h.assertTrue(hunters > 0, "Expected a hunter to pursue the chicken");
+                h.assertTrue(hunters <= 3 && leader.getTarget() == null, "Hunt alerted the squad");
+            }).thenExecute(() -> level.setDayTime(before)).thenSucceed();
+        });
+    }
+
     @GameTest(template = "gametest/pasture")
     public void fangRemembersReturningPlayer(GameTestHelper h) {
         var level = h.getLevel();

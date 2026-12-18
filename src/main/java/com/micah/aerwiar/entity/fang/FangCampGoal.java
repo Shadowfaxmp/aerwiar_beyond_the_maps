@@ -25,6 +25,26 @@ final class FangCampGoal extends Goal {
     private static final int FIRE_CAPACITY = 4;
     private final AbstractFang fang;
     private BlockPos fire;
+    // The host remembers the site even when combat or a full fire interrupts the builder.
+    private BlockPos site;
+    private long siteDay;
+
+    BlockPos firePosition() {
+        if (site != null && (siteDay != fang.level().getDayTime() / 24000L
+                || !fang.level().hasChunkAt(site)
+                || !(fang.level().getBlockState(site).getBlock() instanceof CampfireBlock))) site = null;
+        return site;
+    }
+
+    private void claim(BlockPos pos) {
+        fire = pos.immutable();
+        var host = fang.campHost().campGoal;
+        if (host.firePosition() == null) {
+            host.site = fire;
+            host.siteDay = fang.level().getDayTime() / 24000L;
+        }
+    }
+
     private BlockPos reservedSeat;
     private boolean settled;
     private boolean cooking;
@@ -58,33 +78,33 @@ final class FangCampGoal extends Goal {
         deadline = level.getGameTime() + 160;
         int radius = fang.night.searchRadiusBlocks();
         boolean build = EventHooks.canEntityGrief(level, fang);
-        boolean availableFire = false;
+        boolean availableFire = fang.campHost().campfirePosition() != null;
+        boolean builder = fang instanceof Fang infantry ? infantry.buildsCamp()
+                : level.getEntitiesOfClass(Fang.class, fang.getBoundingBox().inflate(radius),
+                        other -> other.isAlive() && !other.isNoAi() && other.campNight()).isEmpty();
         for (var pos : BlockPos.withinManhattan(fang.blockPosition(), radius, 2, radius)) {
             if (pos.distSqr(fang.blockPosition()) > radius * radius || !level.hasChunkAt(pos)
                     || !level.getWorldBorder().isWithinBounds(pos)) continue;
             var state = level.getBlockState(pos);
             if (!(state.getBlock() instanceof CampfireBlock) || state.getValue(CampfireBlock.WATERLOGGED)
                     || (!build && !state.getValue(CampfireBlock.LIT))) continue;
-            if (fang instanceof Fang) {
-                if (full(pos, true)) continue;
-                availableFire = true;
-            }
+            availableFire = true;
+            if (fang instanceof Fang && full(pos, true)) continue;
             if ((near(pos) && visible(fang.position(), pos)) || approach(pos)) {
-                fire = pos.immutable();
+                claim(pos);
                 return;
             }
         }
-        if (!build || availableFire) return;
+        if (!build || !builder || availableFire) return;
         for (Direction side : Direction.Plane.HORIZONTAL) {
             var pos = fang.blockPosition().relative(side, 2);
             if (!level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)
-                    || (fang instanceof Fang && full(pos, true))
                     || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())
                     || !level.isEmptyBlock(pos.relative(side.getOpposite()))
                     || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
                     || !level.getEntities(fang, new AABB(pos)).isEmpty()) continue;
             if (level.setBlockAndUpdate(pos, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true))) {
-                fire = pos;
+                claim(pos);
                 fang.playSound(SoundEvents.FLINTANDSTEEL_USE, 1, 1);
                 return;
             }
