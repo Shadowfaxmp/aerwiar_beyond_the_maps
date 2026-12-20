@@ -51,7 +51,8 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Fang>> FANG =
             TYPES.register("fang", id -> EntityType.Builder.of(Fang::new, MobCategory.MONSTER)
-                    .sized(0.8F, 2.2F).eyeHeight(1.95F).clientTrackingRange(10).updateInterval(2)
+                    // Leave clearance for the open door panel and the block above the doorway.
+                    .sized(0.6F, 1.95F).eyeHeight(1.75F).clientTrackingRange(10).updateInterval(2)
                     .build(id.toString()));
     public static final DeferredItem<DeferredSpawnEggItem> FANG_EGG =
             Aerwiar.ITEMS.register("fang_spawn_egg",

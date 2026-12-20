@@ -8,6 +8,10 @@
   },
   "spawning": { "min_rotten_flesh": 0, "max_rotten_flesh": 4 },
   "behavior": {
+    "open_doors": true,
+    "climb_ladders": true,
+    "climb_walls": true,
+    "climb_speed_blocks_per_tick": 0.2,
     "squad": { "follow_leader": true, "regroup_blocks": 24, "camp_roles": true, "lookout_blocks": 9, "hunt_animals": true },
     "hunt_zombies_at_night": true,
     "collect_rotten_flesh": true,

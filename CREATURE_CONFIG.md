@@ -52,6 +52,10 @@ Reloading updates existing Rockroaches without respawning them. A spray already 
 
 ## Fang infantry
 
+Infantry plan routes up ladders and sturdy wall faces with room overhead. In `fang.json`, `behavior.climb_ladders` and `behavior.climb_walls` default to `true`. Set `behavior.climb_speed_blocks_per_tick` between 0.05 and 0.5. The default is 0.2 (four blocks per second). Run `/aerwiar reload` to apply changes to existing infantry without restarting or respawning.
+
+Infantry can walk through standard doorways. By default they open doors that players can open by hand and leave them open. Set `behavior.open_doors` to `false` in `fang.json` to disable opening doors. Run `/aerwiar reload` to apply the setting to existing infantry without a restart or respawn.
+
 Rebuild and restart to install the Fang. Use the Fang spawn egg or `/summon aerwiar:fang`. Infantry spawn naturally in squadrons. Each Fang keeps its skin and cosmetic equipment across saves. Armor appearance has no effect on the armor attribute.
 
 Infantry and leaders attack players who hurt them, provoke a squad alert or eat Maggotloaf in sight. Set `behavior.attack_on_sight` to true for either type to make it hunt players again. This replaces `target_players`, which is ignored in older files. Idle archers raise their bows without firing when they spot a player within 12 blocks. Adjust or disable this gesture under `behavior.warning`.

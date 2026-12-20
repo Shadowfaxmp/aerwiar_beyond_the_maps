@@ -16,6 +16,9 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.neoforged.neoforge.event.EventHooks;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import software.bernie.geckolib.animation.PlayState;
 import com.micah.aerwiar.entity.fang.AbstractFang;
@@ -53,6 +56,14 @@ import java.util.Comparator;
 import java.util.EnumSet;
 
 public final class Fang extends AbstractFang implements GeoEntity {
+    private static final EntityDataAccessor<Boolean> CLIMBING =
+            SynchedEntityData.defineId(Fang.class, EntityDataSerializers.BOOLEAN);
+    private static final RawAnimation CLIMB = RawAnimation.begin().thenLoop("climb");
+
+    @Override protected PathNavigation createNavigation(Level level) { return new FangNavigation(this, level); }
+    FangInfantryConfig.Behavior behavior() { return settings.behavior(); }
+    void setClimbing(boolean value) { entityData.set(CLIMBING, value); }
+
     private static final EntityDataAccessor<Integer> ACTIVITY =
             SynchedEntityData.defineId(Fang.class, EntityDataSerializers.INT);
     private static final RawAnimation SIT = RawAnimation.begin().thenPlayAndHold("sit_ground_start");
@@ -310,6 +321,7 @@ public final class Fang extends AbstractFang implements GeoEntity {
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(melee().damage() * difficulty.damage());
         var behavior = settings.behavior();
         if (previous != null && previous.behavior().equals(behavior)) return;
+        ((GroundPathNavigation) getNavigation()).setCanOpenDoors(behavior.openDoors());
         if (previous != null) {
             goalSelector.removeGoal(wander);
             goalSelector.removeGoal(look);
@@ -335,9 +347,22 @@ public final class Fang extends AbstractFang implements GeoEntity {
         };
     }
 
+    private void openDoorOnPath() {
+        var path = getNavigation().getPath();
+        if (path == null || path.isDone()) return;
+        var pos = path.getNextNodePos();
+        if (!pos.closerToCenterThan(position(), 1.6)) return;
+        var state = level().getBlockState(pos);
+        if (DoorBlock.isWoodenDoor(state) && !state.getValue(DoorBlock.OPEN)) {
+            ((DoorBlock) state.getBlock()).setOpen(this, level(), state, pos, true);
+            triggerAnim("gesture", "open_door");
+        }
+    }
+
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (settings.behavior().openDoors()) openDoorOnPath();
         updateActivity();
         if (activity() != Activity.NONE || isUsingItem() || pursuingLoaf() || placedLoaf.active() || camping() || getTarget() != null || role() != Role.BOW) return;
         var warning = settings.behavior().warning();
@@ -450,6 +475,7 @@ public final class Fang extends AbstractFang implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ACTIVITY, Activity.NONE.ordinal());
+        builder.define(CLIMBING, false);
         builder.define(LOOKING, false);
         builder.define(WARNING_END, 0L);
         builder.define(SPEAR_RETURN, 0L);
@@ -552,6 +578,7 @@ public final class Fang extends AbstractFang implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         var body = new AnimationController<>(this, "body", 0, state -> {
+            if (entityData.get(CLIMBING)) return state.setAndContinue(CLIMB);
             var camp = campAnimation();
             if (camp != null) return state.setAndContinue(camp);
             if (state.isMoving()) {
@@ -569,6 +596,6 @@ public final class Fang extends AbstractFang implements GeoEntity {
                 return PlayState.STOP;
             }
             return state.setAndContinue(activity().clip);
-        }));
+        }).triggerableAnim("open_door", RawAnimation.begin().thenPlay("open_door")));
     }
 }

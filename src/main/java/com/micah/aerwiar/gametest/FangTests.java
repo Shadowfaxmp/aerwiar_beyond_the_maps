@@ -23,6 +23,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -36,6 +39,61 @@ import static com.micah.aerwiar.entity.fang.squadronleader.FangSquadronLeader.Ac
 @GameTestHolder(Aerwiar.MODID)
 @PrefixGameTestTemplate(false)
 public class FangTests {
+    @GameTest(template = "gametest/pasture", skyAccess = true, timeoutTicks = 120)
+    public void infantryClimbsLadderAndWall(GameTestHelper h) {
+        for (int y = 2; y < 6; y++) {
+            h.setBlock(7, y, 2, Blocks.STONE);
+            h.setBlock(7, y, 6, Blocks.STONE);
+            h.setBlock(6, y, 2, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.WEST));
+        }
+        var ladder = infantry(h, Fang.Role.SWORD, 3, 2);
+        var wall = infantry(h, Fang.Role.SWORD, 3, 6);
+        ladder.removeAllGoals(goal -> true);
+        wall.removeAllGoals(goal -> true);
+        h.runAfterDelay(2, () -> {
+            climb(h, ladder, 2);
+            climb(h, wall, 6);
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(ladder.onGround() && ladder.blockPosition().equals(h.absolutePos(new BlockPos(7, 6, 2))),
+                    "Infantry didn't reach the ladder landing");
+            h.assertTrue(wall.onGround() && wall.blockPosition().equals(h.absolutePos(new BlockPos(7, 6, 6))),
+                    "Infantry didn't reach the wall top");
+        });
+    }
+
+    private static void climb(GameTestHelper h, Fang fang, int z) {
+        var path = fang.getNavigation().createPath(h.absolutePos(new BlockPos(7, 6, z)), 0);
+        h.assertTrue(path != null && path.canReach(), "No ascent to the platform at z=" + z);
+        h.assertTrue(java.util.stream.IntStream.range(0, path.getNodeCount())
+                .anyMatch(i -> path.getNodePos(i).equals(h.absolutePos(new BlockPos(6, 4, z)))),
+                "Path missed the climbing face at z=" + z);
+        fang.getNavigation().moveTo(path, 1);
+    }
+
+    @GameTest(template = "gametest/pasture", timeoutTicks = 100)
+    public void infantryOpensAndPassesDoor(GameTestHelper h) {
+        for (int z = 1; z <= 7; z++) {
+            for (int y = 2; y <= 4; y++) h.setBlock(6, y, z, Blocks.STONE);
+        }
+        var door = h.absolutePos(new BlockPos(6, 2, 4));
+        var oak = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST);
+        h.getLevel().setBlock(door, oak, 2);
+        h.getLevel().setBlock(door.above(), oak.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 2);
+        var fang = infantry(h, Fang.Role.SWORD, 3, 4);
+        var destination = h.absolutePos(new BlockPos(9, 2, 4));
+        h.runAfterDelay(2, () -> {
+            var path = fang.getNavigation().createPath(destination, 0);
+            h.assertTrue(path != null && path.canReach() && java.util.stream.IntStream.range(0, path.getNodeCount())
+                    .anyMatch(i -> path.getNodePos(i).equals(door)), "Infantry should route through the closed door");
+            fang.getNavigation().moveTo(path, 1);
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(h.getLevel().getBlockState(door).getValue(DoorBlock.OPEN), "Door is still closed");
+            h.assertTrue(destination.closerToCenterThan(fang.position(), 1.5), "Infantry hasn't passed through");
+        });
+    }
+
     @GameTest(template = "gametest/pasture", skyAccess = true, batch = "squad_camp", timeoutTicks = 360)
     public void fangSquadronSpawnsTogether(GameTestHelper h) {
         var level = h.getLevel();

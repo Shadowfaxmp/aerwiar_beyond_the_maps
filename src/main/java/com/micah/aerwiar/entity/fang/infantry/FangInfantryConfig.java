@@ -14,6 +14,7 @@ public record FangInfantryConfig(MobAttributes attributes, Behavior behavior, At
                              int sniffRadiusBlocks, int sniffIntervalTicks) {}
     public record Squad(boolean followLeader, int regroupBlocks, boolean campRoles, int lookoutBlocks, boolean huntAnimals) {}
     public record Behavior(Squad squad, boolean attackOnSight, boolean retaliate, AbstractFang.Night night, AbstractFang.Maggotloaf maggotloaf, AbstractFang.Alert alert,
+                           boolean openDoors, boolean climbLadders, boolean climbWalls, double climbSpeedBlocksPerTick,
                            boolean wander, double wanderSpeedMultiplier, boolean lookAround, Warning warning,
                            double pursuitSpeedMultiplier, boolean huntZombiesAtNight, boolean collectRottenFlesh) {}
     public record Warning(boolean enabled, double rangeBlocks, int intervalTicks) {}
@@ -38,6 +39,7 @@ public record FangInfantryConfig(MobAttributes attributes, Behavior behavior, At
     @Override
     public void validate() {
         attributes.validate();
+        range("behavior.climb_speed_blocks_per_tick", behavior.climbSpeedBlocksPerTick(), 0.05, 0.5);
         range("behavior.squad.regroup_blocks", behavior.squad().regroupBlocks(), 12, 48);
         range("behavior.squad.lookout_blocks", behavior.squad().lookoutBlocks(), 5, behavior.squad().regroupBlocks() - 3);
         range("spawning.min_rotten_flesh", spawning.minRottenFlesh(), 0, 64);
