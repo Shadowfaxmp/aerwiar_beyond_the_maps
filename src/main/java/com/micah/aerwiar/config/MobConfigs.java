@@ -4,6 +4,7 @@ import com.micah.aerwiar.entity.fang.infantry.FangInfantryConfig;
 import com.micah.aerwiar.entity.fang.squadronleader.FangConfig;
 import com.micah.aerwiar.Aerwiar;
 import com.micah.aerwiar.entity.rockroach.RockroachConfig;
+import com.micah.aerwiar.entity.chorkney.ChorkneyConfig;
 import com.micah.aerwiar.entity.thwap.ThwapConfig;
 import com.micah.aerwiar.entity.toothycow.ToothyCowConfig;
 import java.io.IOException;
@@ -27,6 +28,8 @@ public final class MobConfigs {
     private static final Map<String, MobConfigFile<?>> FILES = new LinkedHashMap<>();
     public static final MobConfigFile<ToothyCowConfig> TOOTHY_COW =
             register("toothy_cow", ToothyCowConfig.class);
+    public static final MobConfigFile<ChorkneyConfig> CHORKNEY =
+            register("chorkney", ChorkneyConfig.class);
     public static final MobConfigFile<ThwapConfig> GARDEN_THWAP =
             register("garden_thwap", ThwapConfig.class);
     public static final MobConfigFile<RockroachConfig> GARGON_ROCKROACH =

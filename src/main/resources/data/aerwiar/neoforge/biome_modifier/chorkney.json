@@ -1,0 +1,5 @@
+{
+  "type": "aerwiar:configured_spawns",
+  "biomes": "#aerwiar:chorkney_habitat",
+  "entity": "aerwiar:chorkney"
+}

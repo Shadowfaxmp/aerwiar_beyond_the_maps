@@ -25,6 +25,20 @@ Use JSON without comments. Missing files and fields receive defaults on startup 
 - Bite `contact_ticks` must be positive and less than `duration_ticks`. The jaw animation follows the contact tick. Charge `max_duration_ticks` counts from launch through pivots. Zero keeps the original unlimited rush. Set `enabled` to false or `chance` to zero to disable an attack.
 - `spawning.group.weight` is a relative biome weight. Elevation limits are inclusive. Biome tags select habitats, and Minecraft loot tables control drops.
 
+## Chorkney
+
+Use `/summon aerwiar:chorkney` or the Chorkney Spawn Egg. Feed one hay bale to tame it, then use a saddle on an adult and interact again to ride. Sneak and interact to access the saddle inventory. On Normal, all Chorkneys have 26 health and a fixed movement speed of 0.42.
+
+- Move forward to walk at half speed. Sprint while moving forward to run at full speed. Adjust `behavior.ridden_walk_multiplier` to change the walking fraction (0.01 to 0.99).
+- Sprint forward onto open water. Ending the sprint, releasing forward or slowing below 0.32 blocks per tick in water ejects the rider and leaves the saddle equipped.
+- Tap jump to launch and tap again for unlimited air jumps. Wait for the current flap to finish before jumping again. Earlier presses give no lift and spend no boost. The horse jump bar shows the next jump's lift. Each jump leaves 72% of the current boost, down to 18%. After a 6-tick cooldown, boost recovers by 2.5 percentage points per tick. Landing restores full boost immediately.
+- Hold jump in the air to glide and release to close the wings. Hold forward during an air jump for a forward flap with a separate 10-tick cooldown. Unridden Chorkneys still open their wings after dropping 2 blocks.
+- In `behavior`, use `air_jump_enabled` to toggle air jumps. The old `extra_jumps` setting is ignored. Adjust `jump_retention`, `minimum_boost`, `jump_cooldown_ticks` and `boost_recovery_ticks` to tune repeated jumps. Recovery time is measured from zero to full.
+
+Rebuild and restart to install the entity and assets. Edit `config/aerwiar/mobs/chorkney.json` using the [defaults](src/main/resources/defaults/aerwiar/mobs/chorkney.json) and run `/aerwiar reload`. Existing Chorkneys update without respawning.
+
+Chorkneys spawn naturally only in cold Overworld biomes such as taigas and snowy plains. The [habitat tag](src/main/resources/data/aerwiar/tags/worldgen/biome/chorkney_habitat.json) uses `#c:is_cold/overworld`. Reopen the world or restart the server after changing spawn groups or the habitat tag.
+
 ## Garden Thwap
 
 Craft a Burlap Sack with two wheat and two string in any arrangement. Use it on visible Garden Thwaps to catch up to 16. Hover over a filled sack to see the count. Use it on a block with room beside the clicked face to release one Thwap at a time, most recently caught first. The sack is reusable. Set `behavior.bundle_pickup_enabled` to false and run `/aerwiar reload` to disable new captures without respawning Thwaps. Filled sacks still work.

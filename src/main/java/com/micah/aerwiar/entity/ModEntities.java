@@ -6,6 +6,7 @@ import com.micah.aerwiar.entity.fang.infantry.FangArrow;
 import com.micah.aerwiar.entity.fang.FangSpear;
 import com.micah.aerwiar.Aerwiar;
 import com.micah.aerwiar.entity.rockroach.GargonRockroach;
+import com.micah.aerwiar.entity.chorkney.Chorkney;
 import com.micah.aerwiar.entity.thwap.GardenThwap;
 import com.micah.aerwiar.entity.toothycow.ToothyCow;
 import net.minecraft.core.registries.Registries;
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -32,6 +34,16 @@ public final class ModEntities {
     public static final DeferredItem<DeferredSpawnEggItem> TOOTHY_COW_EGG =
             Aerwiar.ITEMS.register("toothy_cow_spawn_egg",
                     () -> new DeferredSpawnEggItem(TOOTHY_COW, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Chorkney>> CHORKNEY =
+            TYPES.register("chorkney", id -> EntityType.Builder.of(Chorkney::new, MobCategory.CREATURE)
+                    .sized(1.4F, 2.75F).eyeHeight(2.55F)
+                    .passengerAttachments(new Vec3(0, 33.1 / 16, -4.0 / 16))
+                    .clientTrackingRange(10).updateInterval(2)
+                    .build(id.toString()));
+    public static final DeferredItem<DeferredSpawnEggItem> CHORKNEY_EGG =
+            Aerwiar.ITEMS.register("chorkney_spawn_egg",
+                    () -> new DeferredSpawnEggItem(CHORKNEY, 0x294B60, 0xD5DFE5, new Item.Properties()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<GardenThwap>> GARDEN_THWAP =
             TYPES.register("garden_thwap", id -> EntityType.Builder.of(GardenThwap::new, MobCategory.CREATURE)
@@ -85,12 +97,15 @@ public final class ModEntities {
         event.put(FANG_SQUADRON_LEADER.get(), FangSquadronLeader.createAttributes().build());
         event.put(TOOTHY_COW.get(), ToothyCow.createAttributes().build());
         event.put(GARGON_ROCKROACH.get(), GargonRockroach.createAttributes().build());
+        event.put(CHORKNEY.get(), Chorkney.createAttributes().build());
         event.put(GARDEN_THWAP.get(), GardenThwap.createAttributes().build());
     }
 
     private static void placements(RegisterSpawnPlacementsEvent event) {
         event.register(TOOTHY_COW.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ToothyCow::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(CHORKNEY.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Chorkney::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(GARDEN_THWAP.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 GardenThwap::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(GARGON_ROCKROACH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

@@ -6,6 +6,9 @@ import com.micah.aerwiar.entity.fang.infantry.client.FangInfantryRenderer;
 import com.micah.aerwiar.entity.fang.squadronleader.client.FangRenderer;
 import com.micah.aerwiar.entity.fang.client.SpearRenderer;
 import com.micah.aerwiar.entity.rockroach.client.RockroachRenderer;
+import com.micah.aerwiar.entity.chorkney.client.ChorkneyRenderer;
+import com.micah.aerwiar.entity.chorkney.client.ChorkneyInput;
+import net.neoforged.neoforge.common.NeoForge;
 import com.micah.aerwiar.entity.thwap.client.ThwapRenderer;
 import com.micah.aerwiar.entity.toothycow.client.ToothyCowRenderer;
 import net.minecraft.client.Minecraft;
@@ -30,6 +33,8 @@ public class AerwiarClient {
         // Allows NeoForge to create a config screen for this mod's configs.
         // The config screen is accessed by going to the Mods screen > clicking on your mod > clicking on config.
         // Do not forget to add translations for your config options to the en_us.json file.
+        NeoForge.EVENT_BUS.addListener(ChorkneyInput::update);
+        NeoForge.EVENT_BUS.addListener(ChorkneyInput::renderBoost);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
     }
 
@@ -45,6 +50,7 @@ public class AerwiarClient {
         event.registerEntityRenderer(ModEntities.FANG_SPEAR.get(), SpearRenderer::new);
         event.registerEntityRenderer(ModEntities.TOOTHY_COW.get(), ToothyCowRenderer::new);
         event.registerEntityRenderer(ModEntities.GARGON_ROCKROACH.get(), RockroachRenderer::new);
+        event.registerEntityRenderer(ModEntities.CHORKNEY.get(), ChorkneyRenderer::new);
         event.registerEntityRenderer(ModEntities.GARDEN_THWAP.get(), ThwapRenderer::new);
     }
 

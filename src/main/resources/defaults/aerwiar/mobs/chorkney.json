@@ -1,0 +1,32 @@
+{
+  "attributes": {
+    "max_health": 26,
+    "armor": 0,
+    "movement_speed": 0.42,
+    "knockback_resistance": 0,
+    "follow_range_blocks": 24
+  },
+  "behavior": {
+    "taming_enabled": true,
+    "ridden_walk_multiplier": 0.5,
+    "water_running_enabled": true,
+    "water_min_speed": 0.32,
+    "jump_strength": 0.78,
+    "air_jump_enabled": true,
+    "jump_retention": 0.72,
+    "minimum_boost": 0.18,
+    "boost_recovery_ticks": 40,
+    "jump_cooldown_ticks": 6,
+    "glide_enabled": true,
+    "glide_drop_blocks": 2,
+    "glide_fall_speed": 0.19,
+    "flap_enabled": true,
+    "flap_fall_speed": 0.045,
+    "flap_boost": 0.32,
+    "flap_cooldown_ticks": 10
+  },
+  "spawning": {
+    "group": {"enabled": true, "weight": 4, "min_group_size": 2, "max_group_size": 4}
+  },
+  "animations": {"playback_speed": 1.0}
+}

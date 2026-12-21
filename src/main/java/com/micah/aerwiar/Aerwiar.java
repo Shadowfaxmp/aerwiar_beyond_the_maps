@@ -74,6 +74,7 @@ public class Aerwiar {
             .displayItems((parameters, output) -> {
                 output.accept(ModEntities.TOOTHY_COW_EGG.get());
                 output.accept(ModEntities.GARGON_ROCKROACH_EGG.get());
+                output.accept(ModEntities.CHORKNEY_EGG.get());
                 output.accept(ModEntities.GARDEN_THWAP_EGG.get());
                 output.accept(BURLAP_SACK.get());
                 output.accept(MAGGOTLOAF.get());
@@ -101,6 +102,7 @@ public class Aerwiar {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(ModEntities.TOOTHY_COW_EGG);
             event.accept(ModEntities.GARGON_ROCKROACH_EGG);
+            event.accept(ModEntities.CHORKNEY_EGG);
             event.accept(ModEntities.GARDEN_THWAP_EGG);
             event.accept(ModEntities.FANG_EGG);
             event.accept(ModEntities.FANG_SQUADRON_LEADER_EGG);

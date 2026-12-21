@@ -18,8 +18,12 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
@@ -28,9 +32,11 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class MaggotloafBlock extends Block {
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty BITES = IntegerProperty.create("bites", 0, 5);
     public static final IntegerProperty FANG_LIMIT = IntegerProperty.create("fang_limit", 1, 6);
-    private static final VoxelShape[] SHAPES = {
+    // The unrotated models have their bitten edge on the south side.
+    private static final VoxelShape[] SOUTH_SHAPES = {
             Shapes.or(box(1, 0, 3, 15, 6, 13),
                     box(0, 6, 4, 15, 8, 12)),
             Shapes.or(box(1, 0, 3, 15, 6, 13),
@@ -55,30 +61,63 @@ public final class MaggotloafBlock extends Block {
                     box(11, 1, 3, 15, 2, 6))
     };
 
+    private static final VoxelShape[][] SHAPES = buildShapes();
+
+    private static VoxelShape[][] buildShapes() {
+        VoxelShape[][] shapes = new VoxelShape[4][];
+        shapes[Direction.SOUTH.get2DDataValue()] = SOUTH_SHAPES;
+        Direction facing = Direction.SOUTH;
+        for (int turn = 1; turn < 4; turn++) {
+            VoxelShape[] previous = shapes[facing.get2DDataValue()];
+            facing = facing.getClockWise();
+            VoxelShape[] rotated = new VoxelShape[previous.length];
+            for (int i = 0; i < previous.length; i++) {
+                VoxelShape shape = Shapes.empty();
+                for (var box : previous[i].toAabbs()) {
+                    shape = Shapes.or(shape, Shapes.box(1 - box.maxZ, box.minY, box.minX,
+                            1 - box.minZ, box.maxY, box.maxX));
+                }
+                rotated[i] = shape;
+            }
+            shapes[facing.get2DDataValue()] = rotated;
+        }
+        return shapes;
+    }
+
     public MaggotloafBlock() {
         super(Properties.ofFullCopy(Blocks.CAKE).noLootTable());
-        registerDefaultState(defaultBlockState().setValue(BITES, 0).setValue(FANG_LIMIT, 1));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.SOUTH).setValue(BITES, 0).setValue(FANG_LIMIT, 1));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(BITES, FANG_LIMIT);
+        builder.add(FACING, BITES, FANG_LIMIT);
     }
 
-    public BlockState freshLoaf(RandomSource random) {
+    public BlockState freshLoaf(RandomSource random, Direction placerDirection) {
         // The higher of two rolls gives stages 1..6 weights 1, 3, 5, 7, 9, 11.
         int limit = 1 + Math.max(random.nextInt(6), random.nextInt(6));
-        return defaultBlockState().setValue(FANG_LIMIT, limit);
+        return defaultBlockState().setValue(FANG_LIMIT, limit).setValue(FACING, placerDirection.getOpposite());
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return freshLoaf(context.getLevel().getRandom());
+        return freshLoaf(context.getLevel().getRandom(), context.getHorizontalDirection());
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES[state.getValue(BITES)];
+        return SHAPES[state.getValue(FACING).get2DDataValue()][state.getValue(BITES)];
     }
 
     @Override

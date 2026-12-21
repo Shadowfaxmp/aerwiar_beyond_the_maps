@@ -39,7 +39,7 @@ final class MaggotloafItem extends BlockItem {
     }
 
     private void leaveScraps(Level level, Fang fang) {
-        var loaf = Aerwiar.MAGGOTLOAF_BLOCK.get().freshLoaf(level.random);
+        var loaf = Aerwiar.MAGGOTLOAF_BLOCK.get().freshLoaf(level.random, fang.getDirection());
         int bites = loaf.getValue(MaggotloafBlock.FANG_LIMIT);
         if (bites == 6) return;
         var remains = loaf.setValue(MaggotloafBlock.BITES, bites);
