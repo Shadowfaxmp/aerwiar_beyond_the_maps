@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aerwiar:item/skreean_armadiller_spawn_egg"
+  }
+}

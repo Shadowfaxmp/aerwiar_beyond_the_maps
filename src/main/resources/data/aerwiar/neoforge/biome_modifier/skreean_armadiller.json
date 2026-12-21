@@ -1,0 +1,5 @@
+{
+  "type": "aerwiar:configured_spawns",
+  "biomes": "#aerwiar:skreean_armadiller_habitat",
+  "entity": "aerwiar:skreean_armadiller"
+}

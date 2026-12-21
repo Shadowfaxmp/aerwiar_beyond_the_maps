@@ -64,6 +64,10 @@ public class Aerwiar {
     // Creates a new BlockItem with the id "aerwiar:example_block", combining the namespace and path
     public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
 
+    public static final DeferredItem<Item> ARMADILLER_MEAT = ITEMS.registerSimpleItem("armadiller_meat",
+            new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
+                    .nutrition(10).saturationModifier(0.8F).build()));
+
     public static final DeferredItem<Item> PONKFIN = ITEMS.registerSimpleItem("ponkfin",
             new Item.Properties().food(Foods.PUFFERFISH));
 
@@ -79,7 +83,9 @@ public class Aerwiar {
                 output.accept(ModEntities.TOOTHY_COW_EGG.get());
                 output.accept(ModEntities.GARGON_ROCKROACH_EGG.get());
                 output.accept(ModEntities.PONKFIN_EGG.get());
+                output.accept(ModEntities.ARMADILLER_EGG.get());
                 output.accept(PONKFIN.get());
+                output.accept(ARMADILLER_MEAT.get());
                 output.accept(ModEntities.CHORKNEY_EGG.get());
                 output.accept(ModEntities.GARDEN_THWAP_EGG.get());
                 output.accept(BURLAP_SACK.get());
@@ -109,12 +115,14 @@ public class Aerwiar {
             event.accept(ModEntities.TOOTHY_COW_EGG);
             event.accept(ModEntities.GARGON_ROCKROACH_EGG);
             event.accept(ModEntities.PONKFIN_EGG);
+            event.accept(ModEntities.ARMADILLER_EGG);
             event.accept(ModEntities.CHORKNEY_EGG);
             event.accept(ModEntities.GARDEN_THWAP_EGG);
             event.accept(ModEntities.FANG_EGG);
             event.accept(ModEntities.FANG_SQUADRON_LEADER_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(PONKFIN);
+        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(ARMADILLER_MEAT);
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(EXAMPLE_BLOCK_ITEM);
         }

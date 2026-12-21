@@ -6,6 +6,7 @@ import com.micah.aerwiar.Aerwiar;
 import com.micah.aerwiar.entity.rockroach.RockroachConfig;
 import com.micah.aerwiar.entity.chorkney.ChorkneyConfig;
 import com.micah.aerwiar.entity.ponkfin.PonkfinConfig;
+import com.micah.aerwiar.entity.armadiller.ArmadillerConfig;
 import com.micah.aerwiar.entity.thwap.ThwapConfig;
 import com.micah.aerwiar.entity.toothycow.ToothyCowConfig;
 import java.io.IOException;
@@ -32,6 +33,7 @@ public final class MobConfigs {
     public static final MobConfigFile<ChorkneyConfig> CHORKNEY =
             register("chorkney", ChorkneyConfig.class);
     public static final MobConfigFile<PonkfinConfig> PONKFIN = register("ponkfin", PonkfinConfig.class);
+    public static final MobConfigFile<ArmadillerConfig> ARMADILLER = register("skreean_armadiller", ArmadillerConfig.class);
     public static final MobConfigFile<ThwapConfig> GARDEN_THWAP =
             register("garden_thwap", ThwapConfig.class);
     public static final MobConfigFile<RockroachConfig> GARGON_ROCKROACH =

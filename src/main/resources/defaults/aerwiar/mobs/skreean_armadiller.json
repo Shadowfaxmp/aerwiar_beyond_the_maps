@@ -1,0 +1,30 @@
+{
+  "attributes": {
+    "max_health": 12,
+    "armor": 0,
+    "movement_speed": 0.22,
+    "knockback_resistance": 0,
+    "follow_range_blocks": 16
+  },
+  "behavior": {
+    "curl_enabled": true,
+    "threat_radius_blocks": 5,
+    "cocoa_enabled": true,
+    "cocoa_radius_blocks": 8,
+    "approach_speed": 1.25,
+    "approach_timeout_ticks": 100,
+    "eat_reach_blocks": 1,
+    "wander_enabled": true,
+    "wander_speed": 0.8
+  },
+  "spawning": {
+    "group": { "enabled": true, "weight": 6, "min_group_size": 1, "max_group_size": 3 }
+  },
+  "animations": {
+    "curl_speed": 1,
+    "uncurl_ticks": 8,
+    "eat_ticks": 48,
+    "walk_speed": 1,
+    "run_speed": 1
+  }
+}

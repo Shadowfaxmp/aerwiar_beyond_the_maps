@@ -25,6 +25,14 @@ Use JSON without comments. Missing files and fields receive defaults on startup 
 - Bite `contact_ticks` must be positive and less than `duration_ticks`. The jaw animation follows the contact tick. Charge `max_duration_ticks` counts from launch through pivots. Zero keeps the original unlimited rush. Set `enabled` to false or `chance` to zero to disable an attack.
 - `spawning.group.weight` is a relative biome weight. Elevation limits are inclusive. Biome tags select habitats, and Minecraft loot tables control drops.
 
+## Skreean Armadiller
+
+Use the spiral shell spawn egg or `/summon aerwiar:skreean_armadiller`. Groups of 1?3 spawn in plains, savannas and forests. On Normal an armadiller has 12 health. Players and hostile mobs within 5 blocks cause it to curl up. Spectators are ignored. The shell blocks damage except the void and `/kill`, and stays closed even after threats leave or the world reloads.
+
+Throw cocoa beans within sight and 8 blocks of the animal. It opens, approaches and eats one bean. It is vulnerable during this time and curls again after eating for 48 ticks if danger remains. Each armadiller drops one meat that restores 10 hunger points and up to 16 saturation.
+
+Rebuild and restart to install. Edit `config/aerwiar/mobs/skreean_armadiller.json` using the [defaults](src/main/resources/defaults/aerwiar/mobs/skreean_armadiller.json) and run `/aerwiar reload`. Existing animals update without respawning. New timings apply on the next action. Disabling cocoa leaves curled animals closed until cocoa is enabled again or curling is disabled. Restart the server or reopen the world to rebuild natural spawn lists after changing the spawn group or habitat tag.
+
 ## Ponkfin
 
 Use the round brown and blue spawn egg in water or run `/summon aerwiar:ponkfin`. Ponkfins spawn near the ocean surface in groups of 8-14 where space and mob caps allow. They breathe air, swim with players, play with items and jump. Feed one fish to have it guide you to treasure. On Normal they have 10 health and deal 3 damage in retaliation. Each drops one Ponkfin with the same hunger, nausea and poison effects as pufferfish.
