@@ -1,0 +1,40 @@
+{
+  "attributes": {
+    "max_health": 10,
+    "armor": 0,
+    "movement_speed": 1,
+    "knockback_resistance": 0,
+    "follow_range_blocks": 16
+  },
+  "behavior": {
+    "jump_enabled": true,
+    "large_jump_chance": 0.4,
+    "burst_enabled": true,
+    "burst_speed_blocks_per_tick": 0.25,
+    "seagrass_jump": {
+      "enabled": true,
+      "radius_blocks": 32,
+      "timeout_ticks": 160,
+      "rise_speed_blocks_per_tick": 0.24,
+      "launch_speed_blocks_per_tick": 0.7
+    }
+  },
+  "attacks": {
+    "retaliation": {
+      "enabled": true,
+      "damage": 3
+    }
+  },
+  "spawning": {
+    "group": {
+      "enabled": true,
+      "weight": 8,
+      "min_group_size": 8,
+      "max_group_size": 14
+    }
+  },
+  "animations": {
+    "swim_speed": 1,
+    "burst_speed": 1
+  }
+}

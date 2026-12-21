@@ -43,23 +43,28 @@ public class ChorkneyTests {
         }
     }
 
-    private static Chorkney mount(GameTestHelper h) {
+    private static Chorkney mount(GameTestHelper h, ItemStack food) {
         var profile = new GameProfile(UUID.randomUUID(), "rider");
         var player = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), profile, ClientInformation.createDefault());
         new RiderConnection(player);
         var mob = h.spawn(ModEntities.CHORKNEY.get(), 5, 2, 5);
         mob.setAge(0);
         var hand = InteractionHand.MAIN_HAND;
-        player.setItemInHand(hand, new ItemStack(Items.HAY_BLOCK));
-        mob.mobInteract(player, hand);
-        h.assertTrue(mob.isTamed() && player.getItemInHand(hand).isEmpty(), "Hay must tame and be consumed");
-        mob.mobInteract(player, hand);
+        player.setItemInHand(hand, food);
+        player.interactOn(mob, hand);
+        h.assertTrue(mob.isTamed() && player.getItemInHand(hand).isEmpty(), "Food must tame and be consumed");
+        player.interactOn(mob, hand);
         h.assertTrue(!mob.isVehicle(), "Missing saddle");
+        mob.setHealth(mob.getMaxHealth() - 1);
+        player.setItemInHand(hand, new ItemStack(Aerwiar.PONKFIN.get()));
+        player.interactOn(mob, hand);
+        h.assertTrue(mob.getHealth() == mob.getMaxHealth() && player.getItemInHand(hand).isEmpty(),
+                "A tamed Chorkney should eat Ponkfin to heal");
         player.setItemInHand(hand, new ItemStack(Items.SADDLE));
-        mob.mobInteract(player, hand);
+        player.interactOn(mob, hand);
         h.assertTrue(mob.isSaddled() && player.getItemInHand(hand).isEmpty() && !mob.isVehicle(),
                 "Using a saddle should equip it without mounting");
-        mob.mobInteract(player, hand);
+        player.interactOn(mob, hand);
         h.assertTrue(mob.getControllingPassenger() == player, "Saddled rider should steer");
         return mob;
     }
@@ -69,7 +74,7 @@ public class ChorkneyTests {
         for (int x = 4; x <= 6; x++) {
             for (int z = 4; z <= 6; z++) h.setBlock(x, 2, z, Blocks.WATER);
         }
-        var mob = mount(h);
+        var mob = mount(h, new ItemStack(Aerwiar.PONKFIN.get()));
         mob.setPos(mob.position().add(0, 0.5, 0));
         double surface = mob.getY();
         var rider = (ServerPlayer)mob.getControllingPassenger();
@@ -94,7 +99,7 @@ public class ChorkneyTests {
 
     @GameTest(template = "gametest/pasture")
     public void heldGlide(GameTestHelper h) {
-        var mob = mount(h);
+        var mob = mount(h, new ItemStack(Items.HAY_BLOCK));
         h.setBlock(5, 5, 5, Blocks.STONE);
         mob.setPos(mob.position().add(0, 4, 0));
         h.runAfterDelay(2, () -> {
@@ -120,7 +125,7 @@ public class ChorkneyTests {
     @GameTest(template = "gametest/pasture")
     public void repeatedAirJumps(GameTestHelper h) {
         h.setBlock(5, 1, 5, Blocks.STONE);
-        var mob = mount(h);
+        var mob = mount(h, new ItemStack(Items.HAY_BLOCK));
         mob.handleStartJump(100);
         h.assertTrue(mob.motion() == Chorkney.Motion.JUMP_START, "Ground jump");
         var connection = (RiderConnection)((ServerPlayer)mob.getControllingPassenger()).connection;

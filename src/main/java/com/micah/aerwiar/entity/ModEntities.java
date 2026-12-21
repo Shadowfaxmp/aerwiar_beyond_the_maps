@@ -7,6 +7,7 @@ import com.micah.aerwiar.entity.fang.FangSpear;
 import com.micah.aerwiar.Aerwiar;
 import com.micah.aerwiar.entity.rockroach.GargonRockroach;
 import com.micah.aerwiar.entity.chorkney.Chorkney;
+import com.micah.aerwiar.entity.ponkfin.Ponkfin;
 import com.micah.aerwiar.entity.thwap.GardenThwap;
 import com.micah.aerwiar.entity.toothycow.ToothyCow;
 import net.minecraft.core.registries.Registries;
@@ -34,6 +35,13 @@ public final class ModEntities {
     public static final DeferredItem<DeferredSpawnEggItem> TOOTHY_COW_EGG =
             Aerwiar.ITEMS.register("toothy_cow_spawn_egg",
                     () -> new DeferredSpawnEggItem(TOOTHY_COW, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Ponkfin>> PONKFIN =
+            TYPES.register("ponkfin", id -> EntityType.Builder.of(Ponkfin::new, MobCategory.WATER_AMBIENT)
+                    .sized(0.9F, 0.35F).eyeHeight(0.2F).clientTrackingRange(8).build(id.toString()));
+    public static final DeferredItem<DeferredSpawnEggItem> PONKFIN_EGG =
+            Aerwiar.ITEMS.register("ponkfin_spawn_egg",
+                    () -> new DeferredSpawnEggItem(PONKFIN, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Chorkney>> CHORKNEY =
             TYPES.register("chorkney", id -> EntityType.Builder.of(Chorkney::new, MobCategory.CREATURE)
@@ -97,6 +105,7 @@ public final class ModEntities {
         event.put(FANG_SQUADRON_LEADER.get(), FangSquadronLeader.createAttributes().build());
         event.put(TOOTHY_COW.get(), ToothyCow.createAttributes().build());
         event.put(GARGON_ROCKROACH.get(), GargonRockroach.createAttributes().build());
+        event.put(PONKFIN.get(), Ponkfin.createAttributes().build());
         event.put(CHORKNEY.get(), Chorkney.createAttributes().build());
         event.put(GARDEN_THWAP.get(), GardenThwap.createAttributes().build());
     }
@@ -104,6 +113,8 @@ public final class ModEntities {
     private static void placements(RegisterSpawnPlacementsEvent event) {
         event.register(TOOTHY_COW.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ToothyCow::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(PONKFIN.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Ponkfin::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(CHORKNEY.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Chorkney::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(GARDEN_THWAP.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

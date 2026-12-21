@@ -1,0 +1,5 @@
+{
+  "type": "aerwiar:configured_spawns",
+  "biomes": "#aerwiar:ponkfin_habitat",
+  "entity": "aerwiar:ponkfin"
+}

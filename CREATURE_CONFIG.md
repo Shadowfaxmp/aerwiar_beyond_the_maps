@@ -25,9 +25,17 @@ Use JSON without comments. Missing files and fields receive defaults on startup 
 - Bite `contact_ticks` must be positive and less than `duration_ticks`. The jaw animation follows the contact tick. Charge `max_duration_ticks` counts from launch through pivots. Zero keeps the original unlimited rush. Set `enabled` to false or `chance` to zero to disable an attack.
 - `spawning.group.weight` is a relative biome weight. Elevation limits are inclusive. Biome tags select habitats, and Minecraft loot tables control drops.
 
+## Ponkfin
+
+Use the round brown and blue spawn egg in water or run `/summon aerwiar:ponkfin`. Ponkfins spawn near the ocean surface in groups of 8-14 where space and mob caps allow. They breathe air, swim with players, play with items and jump. Feed one fish to have it guide you to treasure. On Normal they have 10 health and deal 3 damage in retaliation. Each drops one Ponkfin with the same hunger, nausea and poison effects as pufferfish.
+
+Toss seagrass into open water. Each submerged Ponkfin within 32 blocks rises where it is and performs the full dolphin jump once per toss. Leave clear space above the water. In `behavior.seagrass_jump`, adjust `radius_blocks`, `timeout_ticks`, rise and launch speeds, or set `enabled` to false. Turning off `behavior.jump_enabled` also disables seagrass jumps.
+
+Rebuild and restart to install. Edit `config/aerwiar/mobs/ponkfin.json` using the [defaults](src/main/resources/defaults/aerwiar/mobs/ponkfin.json) and run `/aerwiar reload`. Existing Ponkfins update without respawning. The burst threshold controls when fast swimming plays the burst-and-coast clip. Jump changes apply on the next jump. Reopen the world or restart the server to rebuild biome spawn lists after changing pack sizes, weight, group inclusion or the habitat tag.
+
 ## Chorkney
 
-Use `/summon aerwiar:chorkney` or the Chorkney Spawn Egg. Feed one hay bale to tame it, then use a saddle on an adult and interact again to ride. Sneak and interact to access the saddle inventory. On Normal, all Chorkneys have 26 health and a fixed movement speed of 0.42.
+Use `/summon aerwiar:chorkney` or the Chorkney Spawn Egg. Feed one Ponkfin or hay bale to tame it. Either food also heals injured Chorkneys and helps babies grow. Use a saddle on a tame adult, then interact empty-handed to ride. Sneak and interact to access the saddle inventory. On Normal, all Chorkneys have 26 health and a fixed movement speed of 0.42.
 
 - Move forward to walk at half speed. Sprint while moving forward to run at full speed. Adjust `behavior.ridden_walk_multiplier` to change the walking fraction (0.01 to 0.99).
 - Sprint forward onto open water. Ending the sprint, releasing forward or slowing below 0.32 blocks per tick in water ejects the rider and leaves the saddle equipped.
@@ -113,7 +121,7 @@ From tick 13000 until 23000 in dimensions with skylight, nearby infantry divide 
 
 Campers seek a fire within 10 blocks. They can relight dry fires when mob griefing allows it. The builder needs clear, supported ground and the same permission. A leader without nearby infantry can build independently. When they settle in, each Fang has an equal chance to stand, sit on the ground, or place a polished blackstone slab and sit on it. If placement is blocked or mob griefing is off, the slab choice falls back to ground sitting. Fires and slabs remain after the Fangs leave.
 
-Infantry spawn with 0–4 rotten flesh in a persistent three-slot inventory. At night hunters pursue ordinary zombies while they have room. They also hunt adult chickens and rabbits and eat dropped raw chicken and rabbit when mob griefing allows pickup. Named or leashed animals are exempt. Unnamed animals in farms can be targeted. Set `behavior.squad.hunt_animals` to false in `fang.json` to disable animal hunting and meat pickup. They stop hunting at dawn. With mob griefing enabled, infantry collect dropped rotten flesh and spend one piece per campfire visit when a cooking slot opens. Empty-handed infantry can still camp. Squadron leaders continue to supply their own portion. Players can use the same recipe on a campfire or soul campfire. After 600 ticks (30 seconds), the fire drops one placeable Maggotloaf.
+Infantry spawn with 0â€“4 rotten flesh in a persistent three-slot inventory. At night hunters pursue ordinary zombies while they have room. They also hunt adult chickens and rabbits and eat dropped raw chicken and rabbit when mob griefing allows pickup. Named or leashed animals are exempt. Unnamed animals in farms can be targeted. Set `behavior.squad.hunt_animals` to false in `fang.json` to disable animal hunting and meat pickup. They stop hunting at dawn. With mob griefing enabled, infantry collect dropped rotten flesh and spend one piece per campfire visit when a cooking slot opens. Empty-handed infantry can still camp. Squadron leaders continue to supply their own portion. Players can use the same recipe on a campfire or soul campfire. After 600 ticks (30 seconds), the fire drops one placeable Maggotloaf.
 
 In `fang.json`, change `behavior.hunt_zombies_at_night` and `behavior.collect_rotten_flesh` independently with `/aerwiar reload`. The inclusive `spawning.min_rotten_flesh` and `spawning.max_rotten_flesh` settings apply only to new spawns after reload. Existing infantry start empty on upgrade and keep their supplies across saves.
 
@@ -125,9 +133,9 @@ Both `fang.json` and `fang_squadron_leader.json` have a `behavior.night` section
 
 Run `/aerwiar spawn_fang_squadron` as a player with permission level 2. It tries up to 16 locations around you in your dimension and reports the leader's coordinates and infantry count. It bypasses the automatic schedule, switches, village exclusion and chance roll. Peaceful difficulty and unsuitable terrain still prevent spawning.
 
-- Automatic squadrons use a separate Overworld patrol timer. Mob and patrol spawning must be on and monsters allowed. Starting on day 5 (120,000 world time), daytime checks have a 26% chance on Normal, compared with vanilla's 20%. Checks are 12,000–13,199 ticks apart. Aerwiar's spawn frequency multiplier scales the chance up to 100%.
-- A random player is selected. Spectators and players close to a village fail the attempt. The leader's position is offset 24–47 blocks independently along X and Z in either direction. The area must be loaded. Members need clear, supported surface positions in biomes allowing patrols with block light at most 8.
-- Each success places one leader and 5–15 infantry within 8 blocks along each horizontal axis. The group needs room for everyone.
+- Automatic squadrons use a separate Overworld patrol timer. Mob and patrol spawning must be on and monsters allowed. Starting on day 5 (120,000 world time), daytime checks have a 26% chance on Normal, compared with vanilla's 20%. Checks are 12,000â€“13,199 ticks apart. Aerwiar's spawn frequency multiplier scales the chance up to 100%.
+- A random player is selected. Spectators and players close to a village fail the attempt. The leader's position is offset 24â€“47 blocks independently along X and Z in either direction. The area must be loaded. Members need clear, supported surface positions in biomes allowing patrols with block light at most 8.
+- Each success places one leader and 5â€“15 infantry within 8 blocks along each horizontal axis. The group needs room for everyone.
 
 Rebuild and restart to install. Edit `spawning` in `config/aerwiar/mobs/fang_squadron_leader.json` and use `/aerwiar reload`. Set `enabled` to false to stop automatic squadrons. Interval changes apply when scheduling the next check. Existing Fangs need no respawn.
 

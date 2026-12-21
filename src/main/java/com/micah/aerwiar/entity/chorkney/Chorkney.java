@@ -1,5 +1,6 @@
 package com.micah.aerwiar.entity.chorkney;
 
+import com.micah.aerwiar.Aerwiar;
 import com.micah.aerwiar.config.Difficulty;
 import com.micah.aerwiar.config.DifficultyConfig;
 import com.micah.aerwiar.config.MobConfigs;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -116,18 +118,28 @@ public final class Chorkney extends AbstractHorse implements GeoEntity {
 
     @Override protected boolean canPerformRearing() { return false; }
 
+    @Override public boolean isFood(ItemStack stack) {
+        return stack.is(Aerwiar.PONKFIN.get()) || super.isFood(stack);
+    }
+
+    @Override protected boolean handleEating(Player player, ItemStack stack) {
+        // Use vanilla hay healing and growth. fedFood consumes the actual held item.
+        return super.handleEating(player, stack.is(Aerwiar.PONKFIN.get()) ? new ItemStack(Items.HAY_BLOCK) : stack);
+    }
+
     @Override public InteractionResult mobInteract(Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
-        if (!isTamed()) {
-            if (!stack.is(Items.HAY_BLOCK)) return InteractionResult.PASS;
+        if (stack.is(Items.HAY_BLOCK) || stack.is(Aerwiar.PONKFIN.get())) {
             if (!level().isClientSide) {
-                if (!settings.behavior().tamingEnabled()) return InteractionResult.FAIL;
-                if (tameWithName(player)) stack.consume(1, player);
+                if (isTamed()) {
+                    fedFood(player, stack);
+                } else if (settings.behavior().tamingEnabled() && tameWithName(player)) {
+                    stack.consume(1, player);
+                }
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
-        if (stack.is(Items.HAY_BLOCK)) return fedFood(player, stack);
-        return super.mobInteract(player, hand);
+        return isTamed() ? super.mobInteract(player, hand) : InteractionResult.PASS;
     }
 
     @Override protected void doPlayerRide(Player player) {

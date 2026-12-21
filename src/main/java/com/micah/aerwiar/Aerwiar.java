@@ -10,6 +10,7 @@ import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.food.Foods;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -63,6 +64,9 @@ public class Aerwiar {
     // Creates a new BlockItem with the id "aerwiar:example_block", combining the namespace and path
     public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
 
+    public static final DeferredItem<Item> PONKFIN = ITEMS.registerSimpleItem("ponkfin",
+            new Item.Properties().food(Foods.PUFFERFISH));
+
     // Creates a new food item with the id "aerwiar:example_id", nutrition 1 and saturation 2
     public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", new Item.Properties().food(new FoodProperties.Builder()
             .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
@@ -74,6 +78,8 @@ public class Aerwiar {
             .displayItems((parameters, output) -> {
                 output.accept(ModEntities.TOOTHY_COW_EGG.get());
                 output.accept(ModEntities.GARGON_ROCKROACH_EGG.get());
+                output.accept(ModEntities.PONKFIN_EGG.get());
+                output.accept(PONKFIN.get());
                 output.accept(ModEntities.CHORKNEY_EGG.get());
                 output.accept(ModEntities.GARDEN_THWAP_EGG.get());
                 output.accept(BURLAP_SACK.get());
@@ -102,11 +108,13 @@ public class Aerwiar {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(ModEntities.TOOTHY_COW_EGG);
             event.accept(ModEntities.GARGON_ROCKROACH_EGG);
+            event.accept(ModEntities.PONKFIN_EGG);
             event.accept(ModEntities.CHORKNEY_EGG);
             event.accept(ModEntities.GARDEN_THWAP_EGG);
             event.accept(ModEntities.FANG_EGG);
             event.accept(ModEntities.FANG_SQUADRON_LEADER_EGG);
         }
+        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(PONKFIN);
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(EXAMPLE_BLOCK_ITEM);
         }
