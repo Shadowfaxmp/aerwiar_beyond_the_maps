@@ -1,4 +1,4 @@
-# Aerwiar: Beyond the Maps
+# Aerwiar: Beyond the Maps - A Wingfeather Saga Minecraft Mod
 
 Aerwiar: Beyond the Maps is a Minecraft mod that aims to bring the creatures, foods, items, and structures of The Wingfeather Saga into Minecraft.
 
