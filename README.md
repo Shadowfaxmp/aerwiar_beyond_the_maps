@@ -38,7 +38,7 @@ So far, I've added six animals and two types of Fang. Each has a spawn egg, so y
 | <img src="docs/creatures/fang.png" width="180" alt="Green-scaled Fang in armor"> | **Fang**<br>Fangs travel in squads and can use axes, bows, and spears. A closed door won't keep them out, and they can climb walls. |
 | <img src="docs/creatures/fang_squadron_leader.png" width="180" alt="Fang Squadron Leader with tusks and shoulder armor"> | **Fang Squadron Leader**<br>The leader can lunge at you, chain several strikes together, or throw a spear from a distance. |
 
-You can [customize each creature](CREATURE_CONFIG.md), including how tough it is and which behaviors and attacks it uses.
+You can [customize each creature](CREATURE_CONFIG.md), including how tough it is and which behaviors and attacks it uses. Let me know what you want to see next.
 
 # Disclaimer
 This is an unofficial fan project and is not affiliated with or endorsed by Andrew Peterson or the official Wingfeather Saga team. All rights to The Wingfeather Saga and its associated intellectual property belong to their respective owners.
