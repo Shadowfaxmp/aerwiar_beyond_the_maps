@@ -1,6 +1,9 @@
 package com.micah.aerwiar.gametest;
 
 import com.micah.aerwiar.Aerwiar;
+import com.micah.aerwiar.TotatoVineBlock;
+import com.micah.aerwiar.entity.thwap.ThrownTotato;
+import net.minecraft.world.damagesource.DamageSource;
 import com.micah.aerwiar.entity.ModEntities;
 import com.micah.aerwiar.entity.thwap.GardenThwap;
 import com.mojang.authlib.GameProfile;
@@ -107,22 +110,54 @@ public class ThwapTests {
                 }).thenSucceed();
     }
 
-    @GameTest(template = "gametest/pasture", timeoutTicks = 240)
-    public void hidesAndPeeks(GameTestHelper h) {
+    @GameTest(template = "gametest/pasture", timeoutTicks = 360)
+    public void stealsThrowsAndHides(GameTestHelper h) {
         for (int x = 1; x <= 14; x++) {
             for (int z = 1; z <= 9; z++) h.setBlock(x, 1, z, Blocks.GRASS_BLOCK);
         }
         var mob = h.spawn(ModEntities.GARDEN_THWAP.get(), 7, 2, 5);
-        var player = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "gardener"));
+        var vine = new BlockPos(10, 2, 5);
+        var ripe = Aerwiar.TOTATO_VINE.get().defaultBlockState().setValue(TotatoVineBlock.AGE, 7);
+        h.setBlock(vine, ripe);
+        h.setBlock(vine.above(), ripe.setValue(TotatoVineBlock.ROOT, false));
+        h.setBlock(vine.above(2), ripe.setValue(TotatoVineBlock.ROOT, false));
+        h.spawn(ModEntities.GARDEN_THWAP.get(), 5, 2, 3);
+        h.spawn(ModEntities.GARDEN_THWAP.get(), 5, 2, 7);
+        var player = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "gardener")) {
+            int hits;
+            @Override public boolean hurt(DamageSource source, float amount) {
+                if (source.getDirectEntity() instanceof ThrownTotato && source.getEntity() == mob) {
+                    h.assertTrue(amount == 1, "Expected half a heart of damage");
+                    hits++;
+                }
+                return true;
+            }
+        };
         player.moveTo(mob.getX() - 3, mob.getY(), mob.getZ());
         h.getLevel().addNewPlayer(player);
-        player.setGameMode(GameType.SURVIVAL);
+        player.setGameMode(GameType.CREATIVE);
+        h.assertTrue(player.isCreative(), "Test player is not creative");
         h.startSequence()
+                .thenWaitUntil(() -> {
+                    for (int i = 0; i < 3; i++) {
+                        h.assertTrue(!TotatoVineBlock.isRipe(h.getBlockState(vine.above(i))),
+                                "Never picked totato at height " + (i + 1) + " during " + mob.action() + " at " + mob.position());
+                    }
+                })
+                .thenExecute(() -> {
+                    h.assertBlockPresent(Blocks.GRASS_BLOCK, vine.below());
+                    // The first thief can wander while its companions finish picking.
+                    mob.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(7, 2, 5))));
+                    player.moveTo(mob.getX() - 3, mob.getY(), mob.getZ());
+                    player.setGameMode(GameType.SURVIVAL);
+                })
                 .thenWaitUntil(() -> h.assertTrue(mob.action() == RUN, "Did not flee"))
+                .thenWaitUntil(() -> h.assertTrue(player.hits == 1, "Expected one totato hit"))
                 .thenWaitUntil(() -> h.assertTrue(mob.action() == BURROW, "Did not dig"))
                 .thenWaitUntil(() -> h.assertTrue(mob.action() == HIDDEN, "Did not hide"))
                 .thenExecute(() -> {
                     h.assertTrue(h.getLevel().getBlockState(mob.blockPosition()).is(Aerwiar.THWAP_BURROW_GRASS.get()), "Missing burrow");
+                    h.assertTrue(player.hits == 1, "Reused stolen totato");
                     h.getLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
                 })
                 .thenWaitUntil(() -> h.assertTrue(mob.action() == PEEK, "Did not peek"))

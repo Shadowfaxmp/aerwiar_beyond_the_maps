@@ -10,6 +10,7 @@ import com.micah.aerwiar.entity.chorkney.Chorkney;
 import com.micah.aerwiar.entity.ponkfin.Ponkfin;
 import com.micah.aerwiar.entity.armadiller.Armadiller;
 import com.micah.aerwiar.entity.thwap.GardenThwap;
+import com.micah.aerwiar.entity.thwap.ThrownTotato;
 import com.micah.aerwiar.entity.toothycow.ToothyCow;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -60,6 +61,10 @@ public final class ModEntities {
     public static final DeferredItem<DeferredSpawnEggItem> CHORKNEY_EGG =
             Aerwiar.ITEMS.register("chorkney_spawn_egg",
                     () -> new DeferredSpawnEggItem(CHORKNEY, 0x294B60, 0xD5DFE5, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownTotato>> THROWN_TOTATO =
+            TYPES.register("thrown_totato", id -> EntityType.Builder.<ThrownTotato>of(ThrownTotato::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(2).noSave().build(id.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<GardenThwap>> GARDEN_THWAP =
             TYPES.register("garden_thwap", id -> EntityType.Builder.of(GardenThwap::new, MobCategory.CREATURE)

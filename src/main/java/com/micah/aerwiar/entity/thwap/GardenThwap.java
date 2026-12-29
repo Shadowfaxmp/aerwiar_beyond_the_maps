@@ -1,11 +1,14 @@
 package com.micah.aerwiar.entity.thwap;
 
 import com.micah.aerwiar.Aerwiar;
+import com.micah.aerwiar.TotatoVineBlock;
 import com.micah.aerwiar.config.Difficulty;
 import com.micah.aerwiar.config.DifficultyConfig;
 import com.micah.aerwiar.config.MobConfigs;
 import java.util.Comparator;
+import java.util.HashSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -30,6 +33,7 @@ import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -54,6 +58,7 @@ public final class GardenThwap extends PathfinderMob implements GeoEntity {
     private Difficulty difficulty;
     private BlockPos target;
     private ItemStack meal = ItemStack.EMPTY;
+    private boolean hasTotato;
     private int nextSearch;
     private int nextWander;
     private int fleeUntil;
@@ -73,7 +78,8 @@ public final class GardenThwap extends PathfinderMob implements GeoEntity {
         if (!spawn.group().enabled()) return false;
         int radius = spawn.gardenRadiusBlocks();
         for (BlockPos soil : BlockPos.withinManhattan(pos.below(), radius, 2, radius)) {
-            if (level.hasChunkAt(soil) && level.getBlockState(soil).is(Blocks.FARMLAND)) return true;
+            if (level.hasChunkAt(soil) && (level.getBlockState(soil).is(Blocks.FARMLAND)
+                    || level.getBlockState(soil.above()).is(Aerwiar.TOTATO_VINE.get()))) return true;
         }
         return false;
     }
@@ -86,6 +92,7 @@ public final class GardenThwap extends PathfinderMob implements GeoEntity {
 
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        hasTotato = tag.getBoolean("HasTotato");
         if (!level().isClientSide) applySettings();
         if (!level().isClientSide && tag.contains("Burrow")) {
             target = BlockPos.of(tag.getLong("Burrow"));
@@ -95,6 +102,7 @@ public final class GardenThwap extends PathfinderMob implements GeoEntity {
 
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putBoolean("HasTotato", hasTotato);
         if (underground()) tag.putLong("Burrow", target.asLong());
     }
 
@@ -185,7 +193,19 @@ public final class GardenThwap extends PathfinderMob implements GeoEntity {
             hide(player);
             return;
         }
-        if (player != null) fleeUntil = tickCount + behavior.fleeTicks();
+        if (player != null) {
+            var attack = settings.attacks().totatoThrow();
+            if (hasTotato && attack.enabled()) {
+                lookAt(player, 180, 90);
+                var fruit = new ThrownTotato(this, player, (float) (attack.damage() * difficulty.damage()),
+                        (float) attack.speedBlocksPerTick());
+                if (level().addFreshEntity(fruit)) {
+                    hasTotato = false;
+                    playSound(SoundEvents.SNOWBALL_THROW);
+                }
+            }
+            fleeUntil = tickCount + behavior.fleeTicks();
+        }
         if (behavior.fleeEnabled() && tickCount < fleeUntil) {
             flee(player);
             return;
@@ -213,6 +233,12 @@ public final class GardenThwap extends PathfinderMob implements GeoEntity {
             }
             return;
         }
+        if (target != null && level().getBlockState(target).is(Aerwiar.TOTATO_VINE.get())) {
+            if (!behavior.stealTotatoesEnabled() || TotatoVineBlock.firstRipeSection(level(), target) == null) reset();
+            else if (canReachFruit(target)) begin(Action.JUMP, settings.animations().jumpTicks());
+            else if (navigation.isDone()) reset();
+            return;
+        }
         if (target != null && !level().getBlockState(target).is(Blocks.FARMLAND)) reset();
         if (target != null && above(target)) {
             begin(Action.JUMP, settings.animations().jumpTicks());
@@ -224,8 +250,10 @@ public final class GardenThwap extends PathfinderMob implements GeoEntity {
             nextSearch = tickCount + 30;
             int radius = behavior.gardenRadiusBlocks();
             target = null;
+            if (behavior.stealTotatoesEnabled() && !hasTotato && seekTotato(radius)) return;
             for (BlockPos soil : BlockPos.withinManhattan(blockPosition().below(), radius, 2, radius)) {
                 if (!level().hasChunkAt(soil) || !level().getBlockState(soil).is(Blocks.FARMLAND)) continue;
+                if (level().getBlockState(soil.above()).is(Aerwiar.TOTATO_VINE.get())) continue;
                 if (above(soil) || navigation.moveTo(soil.getX() + 0.5, soil.getY() + 1, soil.getZ() + 0.5,
                         behavior.raidSpeedMultiplier())) {
                     target = soil.immutable();
@@ -235,6 +263,38 @@ public final class GardenThwap extends PathfinderMob implements GeoEntity {
             }
         }
         if (target == null) wander();
+    }
+
+    private boolean seekTotato(int radius) {
+        for (BlockPos pos : BlockPos.withinManhattan(blockPosition(), radius, 2, radius)) {
+            if (!level().hasChunkAt(pos)) continue;
+            var state = level().getBlockState(pos);
+            if (!state.is(Aerwiar.TOTATO_VINE.get()) || !state.getValue(TotatoVineBlock.ROOT)
+                    || TotatoVineBlock.firstRipeSection(level(), pos) == null) continue;
+            if (!canReachFruit(pos)) {
+                // Ground navigation can redirect a solid destination to the top of the trellis.
+                var approaches = new HashSet<BlockPos>();
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    BlockPos beside = pos.relative(side);
+                    if (level().hasChunkAt(beside) && level().getBlockState(beside).getCollisionShape(level(), beside).isEmpty()) {
+                        approaches.add(beside);
+                    }
+                }
+                if (approaches.isEmpty()) continue;
+                var path = navigation.createPath(approaches, 0);
+                if (path == null || !path.canReach() || !navigation.moveTo(path, settings.behavior().raidSpeedMultiplier())) continue;
+            }
+            target = pos.immutable();
+            entityData.set(GAIT, Gait.REST.ordinal());
+            return true;
+        }
+        return false;
+    }
+
+    private boolean canReachFruit(BlockPos pos) {
+        return onGround() && pos.distToCenterSqr(getEyePosition()) <= 2.25
+                && level().clip(new ClipContext(getEyePosition(), Vec3.atCenterOf(pos), ClipContext.Block.COLLIDER,
+                        ClipContext.Fluid.NONE, this)).getBlockPos().equals(pos);
     }
 
     private void wander() {
@@ -270,6 +330,16 @@ public final class GardenThwap extends PathfinderMob implements GeoEntity {
     }
 
     private void land() {
+        if (level().getBlockState(target).is(Aerwiar.TOTATO_VINE.get())) {
+            // Another Thwap may have picked the lower section during our jump.
+            BlockPos fruit = TotatoVineBlock.firstRipeSection(level(), target);
+            if (settings.behavior().stealTotatoesEnabled() && fruit != null && canReachFruit(target)
+                    && TotatoVineBlock.pick((ServerLevel) level(), fruit, this)) {
+                if (settings.attacks().totatoThrow().enabled()) hasTotato = true;
+                else meal = new ItemStack(Aerwiar.TOTATO.get());
+            }
+            return;
+        }
         if (!above(target) || !level().getBlockState(target).is(Blocks.FARMLAND)) return;
         BlockPos top = target.above();
         var crop = level().getBlockState(top);

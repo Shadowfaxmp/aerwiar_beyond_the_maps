@@ -5,14 +5,16 @@ import com.micah.aerwiar.config.MobSettings;
 
 import static com.micah.aerwiar.config.MobSettings.range;
 
-public record ThwapConfig(MobAttributes attributes, Behavior behavior, Spawning spawning,
+public record ThwapConfig(MobAttributes attributes, Behavior behavior, Attacks attacks, Spawning spawning,
                           Animations animations) implements MobSettings {
     public record Behavior(boolean bundlePickupEnabled, boolean wanderEnabled, int wanderRadiusBlocks, int wanderPauseTicks,
                            double waddleSpeedMultiplier, double walkSpeedMultiplier, double wanderRunChance,
-                           boolean raidEnabled, int gardenRadiusBlocks, double raidSpeedMultiplier,
+                           boolean raidEnabled, boolean stealTotatoesEnabled, int gardenRadiusBlocks, double raidSpeedMultiplier,
                            boolean fleeEnabled, double fearRadiusBlocks, double runSpeedMultiplier,
                            int fleeTicks, int runBeforeDigTicks, boolean burrowEnabled, int hideTicks, boolean peekEnabled, int peekTicks,
                            double lookRadiusBlocks) {}
+    public record Attacks(TotatoThrow totatoThrow) {}
+    public record TotatoThrow(boolean enabled, double damage, double speedBlocksPerTick) {}
     public record Spawning(SpawnGroup group, int gardenRadiusBlocks) {}
     public record Animations(int jumpTicks, int eatTicks, int burrowTicks) {}
 
@@ -20,6 +22,8 @@ public record ThwapConfig(MobAttributes attributes, Behavior behavior, Spawning 
 
     @Override public void validate() {
         attributes.validate();
+        range("attacks.totato_throw.damage", attacks.totatoThrow().damage(), 0, 100);
+        range("attacks.totato_throw.speed_blocks_per_tick", attacks.totatoThrow().speedBlocksPerTick(), 0.1, 4);
         spawnGroup().validate();
         range("spawning.garden_radius_blocks", spawning.gardenRadiusBlocks(), 0, 16);
         range("behavior.wander_radius_blocks", behavior.wanderRadiusBlocks(), 2, 24);

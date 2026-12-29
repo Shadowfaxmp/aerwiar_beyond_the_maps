@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -41,6 +42,9 @@ public class Aerwiar {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
     // Create a Deferred Register to hold Items which will all be registered under the "aerwiar" namespace
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+    public static final DeferredBlock<TotatoVineBlock> TOTATO_VINE = BLOCKS.register("totato_vine",
+            () -> new TotatoVineBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BARS).randomTicks()));
+    public static final DeferredItem<TotatoItem> TOTATO = ITEMS.register("totato", TotatoItem::new);
     public static final DeferredBlock<MaggotloafBlock> MAGGOTLOAF_BLOCK =
             BLOCKS.register("maggotloaf", MaggotloafBlock::new);
     public static final DeferredItem<BlockItem> MAGGOTLOAF =
@@ -90,6 +94,7 @@ public class Aerwiar {
                 output.accept(ModEntities.GARDEN_THWAP_EGG.get());
                 output.accept(BURLAP_SACK.get());
                 output.accept(MAGGOTLOAF.get());
+                output.accept(TOTATO.get());
                 output.accept(ModEntities.FANG_EGG.get());
                 output.accept(ModEntities.FANG_SQUADRON_LEADER_EGG.get());
             }).build());
@@ -122,6 +127,7 @@ public class Aerwiar {
             event.accept(ModEntities.FANG_SQUADRON_LEADER_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(PONKFIN);
+        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(TOTATO);
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(ARMADILLER_MEAT);
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(EXAMPLE_BLOCK_ITEM);

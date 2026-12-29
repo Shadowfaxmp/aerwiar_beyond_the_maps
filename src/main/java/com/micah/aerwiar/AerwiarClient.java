@@ -12,6 +12,7 @@ import com.micah.aerwiar.entity.chorkney.client.ChorkneyRenderer;
 import com.micah.aerwiar.entity.chorkney.client.ChorkneyInput;
 import net.neoforged.neoforge.common.NeoForge;
 import com.micah.aerwiar.entity.thwap.client.ThwapRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import com.micah.aerwiar.entity.toothycow.client.ToothyCowRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
@@ -56,6 +57,7 @@ public class AerwiarClient {
         event.registerEntityRenderer(ModEntities.ARMADILLER.get(), ArmadillerRenderer::new);
         event.registerEntityRenderer(ModEntities.CHORKNEY.get(), ChorkneyRenderer::new);
         event.registerEntityRenderer(ModEntities.GARDEN_THWAP.get(), ThwapRenderer::new);
+        event.registerEntityRenderer(ModEntities.THROWN_TOTATO.get(), ThrownItemRenderer::new);
     }
 
     @SubscribeEvent

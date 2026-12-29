@@ -7,11 +7,15 @@
     "bundle_pickup_enabled": true,
     "wander_enabled": true, "wander_radius_blocks": 8, "wander_pause_ticks": 30,
     "waddle_speed_multiplier": 0.55, "walk_speed_multiplier": 0.9, "wander_run_chance": 0.15,
-    "raid_enabled": true, "garden_radius_blocks": 10, "raid_speed_multiplier": 1,
+    "raid_enabled": true, "steal_totatoes_enabled": true,
+    "garden_radius_blocks": 10, "raid_speed_multiplier": 1,
     "flee_enabled": true, "fear_radius_blocks": 9, "run_speed_multiplier": 1.6,
     "flee_ticks": 40, "run_before_dig_ticks": 12,
     "burrow_enabled": true, "hide_ticks": 50,
     "peek_enabled": true, "peek_ticks": 45, "look_radius_blocks": 12
+  },
+  "attacks": {
+    "totato_throw": {"enabled": true, "damage": 1, "speed_blocks_per_tick": 1.2}
   },
   "spawning": {
     "group": {"enabled": true, "weight": 18, "min_group_size": 1, "max_group_size": 2},
