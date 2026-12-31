@@ -12,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -20,6 +21,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -64,6 +66,7 @@ public final class Chorkney extends AbstractHorse implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private ChorkneyConfig settings;
     private Difficulty difficulty;
+    private int tamingFishRemaining;
     private int motionEnd;
     private int renderedFlap;
     private int nextFlap;
@@ -71,6 +74,7 @@ public final class Chorkney extends AbstractHorse implements GeoEntity {
     private boolean jumpHeld;
     private boolean airborne;
     private boolean gliding;
+    private boolean chasingPonkfin;
     private double takeoffY;
 
     public Chorkney(EntityType<? extends Chorkney> type, Level level) {
@@ -111,12 +115,44 @@ public final class Chorkney extends AbstractHorse implements GeoEntity {
         entityData.set(RATE, (float)settings.animations().playbackSpeed());
     }
 
+    @Override public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (!isTamed() && tamingFishRemaining > 0) tag.putInt("TamingFishRemaining", tamingFishRemaining);
+    }
+
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        tamingFishRemaining = Math.max(0, tag.getInt("TamingFishRemaining"));
         if (!level().isClientSide) applySettings();
     }
 
+    @Override protected void addBehaviourGoals() {
+        goalSelector.addGoal(3, new TemptGoal(this, 1.0,
+                Chorkney::isFish, false) {
+            @Override public boolean canUse() {
+                return !isVehicle() && settings.behavior().fishTemptation().enabled() && super.canUse();
+            }
+
+            @Override public void tick() {
+                super.tick();
+                var lure = settings.behavior().fishTemptation();
+                chasingPonkfin = player.isHolding(Aerwiar.PONKFIN.get());
+                getNavigation().setSpeedModifier(chasingPonkfin ? lure.ponkfinMultiplier() : lure.walkMultiplier());
+            }
+
+            @Override public void stop() {
+                super.stop();
+                chasingPonkfin = false;
+            }
+        });
+        super.addBehaviourGoals();
+    }
+
     @Override protected boolean canPerformRearing() { return false; }
+
+    private static boolean isFish(ItemStack stack) {
+        return stack.is(ItemTags.FISHES) || stack.is(Aerwiar.PONKFIN.get());
+    }
 
     @Override public boolean isFood(ItemStack stack) {
         return stack.is(Aerwiar.PONKFIN.get()) || super.isFood(stack);
@@ -129,17 +165,26 @@ public final class Chorkney extends AbstractHorse implements GeoEntity {
 
     @Override public InteractionResult mobInteract(Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
-        if (stack.is(Items.HAY_BLOCK) || stack.is(Aerwiar.PONKFIN.get())) {
-            if (!level().isClientSide) {
-                if (isTamed()) {
-                    fedFood(player, stack);
-                } else if (settings.behavior().tamingEnabled() && tameWithName(player)) {
-                    stack.consume(1, player);
-                }
+        if (isTamed()) {
+            if (stack.is(Items.HAY_BLOCK) || stack.is(Aerwiar.PONKFIN.get())) {
+                if (!level().isClientSide) fedFood(player, stack);
+                return InteractionResult.sidedSuccess(level().isClientSide);
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return super.mobInteract(player, hand);
         }
-        return isTamed() ? super.mobInteract(player, hand) : InteractionResult.PASS;
+
+        if (!isFish(stack)) return InteractionResult.PASS;
+        if (!level().isClientSide && settings.behavior().tamingEnabled()) {
+            if (tamingFishRemaining == 0) {
+                var b = settings.behavior();
+                tamingFishRemaining = random.nextIntBetweenInclusive(b.minTamingFish(), b.maxTamingFish());
+            }
+            if (tamingFishRemaining > 1 || tameWithName(player)) {
+                tamingFishRemaining--;
+                stack.consume(1, player);
+            }
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
     @Override protected void doPlayerRide(Player player) {
@@ -262,7 +307,7 @@ public final class Chorkney extends AbstractHorse implements GeoEntity {
             if (tickCount >= motionEnd) {
                 double speed = velocity().horizontalDistance();
                 boolean run = getControllingPassenger() instanceof Player rider
-                        ? running(rider) : speed > getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.85;
+                        ? running(rider) : chasingPonkfin || speed > getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.85;
                 play(speed < 0.01 ? Motion.IDLE : run ? Motion.RUN : Motion.WALK);
             }
             return;

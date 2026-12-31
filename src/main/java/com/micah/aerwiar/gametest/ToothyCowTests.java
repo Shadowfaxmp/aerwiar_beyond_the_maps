@@ -99,6 +99,12 @@ public class ToothyCowTests {
         victim.hurt(victim.damageSources().mobAttack(pig), 1);
         long joined = neighbours.stream().filter(c -> c.getTarget() == pig).count();
         h.assertTrue(joined > 0 && joined < neighbours.size(), "Expected only part of the herd to join");
+        Player player = h.makeMockPlayer(GameType.SURVIVAL);
+        player.moveTo(pig.position());
+        victim.invulnerableTime = 0;
+        victim.hurt(victim.damageSources().playerAttack(player), 1);
+        h.assertTrue(victim.getTarget() == player && neighbours.stream().allMatch(c -> c.getTarget() == player),
+                "The whole local herd should switch to the attacking player");
         h.assertTrue(distant.getTarget() == null, "Herd alert spread beyond the victim's radius");
         h.succeed();
     }
@@ -190,17 +196,23 @@ public class ToothyCowTests {
         });
     }
 
-    @GameTest(template = FIELD)
+    @GameTest(template = FIELD, skyAccess = true, timeoutTicks = 140)
     public void chargeOnce(GameTestHelper h) {
         ToothyCow cow = spawnCow(h, 3);
         Pig pig = provoke(h, cow, 12);
         Pig bystander = h.spawnWithNoFreeWill(EntityType.PIG, 8, 2, 4);
         h.onEachTick(() -> {
             if (cow.state() == CowState.CHARGE_WINDUP) h.assertTrue(pig.getHealth() == 10, "Early charge");
-            if (cow.state() == CowState.RECOVERING && cow.stateAge() == 12) {
+            // The provoking hit pushes the cow back. Set the range once it has stopped moving.
+            if (cow.state() == CowState.CHARGE_WINDUP && cow.stateAge() == 18) {
+                pig.moveTo(cow.getX() + 14, cow.getY(), cow.getZ());
+            }
+            if (cow.state() == CowState.RECOVERING && cow.stateAge() == 15) {
+                double rise = pig.getY() - cow.getY();
+                h.assertTrue(Math.abs(rise - 10) < 0.3, "Full rush should toss target ten blocks, got " + rise);
                 h.assertTrue(pig.getHealth() == 2, "Charge damage was not exactly eight");
                 h.assertTrue(bystander.getHealth() == 10, "Charge damaged a bystander");
-                h.assertTrue(pig.getX() > h.absolutePos(new BlockPos(13, 2, 4)).getX(), "Missing knockback");
+                h.assertTrue(pig.getX() > h.absolutePos(new BlockPos(18, 2, 4)).getX(), "Missing knockback");
                 h.succeed();
             }
         });
@@ -374,6 +386,12 @@ public class ToothyCowTests {
         ToothyCow cow = spawnCow(h, 5);
         Player player = h.makeMockPlayer(GameType.SURVIVAL);
         player.moveTo(cow.getX() + 1.2, cow.getY(), cow.getZ());
+        player.setYRot(90);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        player.startUsingItem(InteractionHand.OFF_HAND);
+        for (int i = 0; i < 6; i++) player.tick();
+        player.moveTo(cow.getX() + 1.2, cow.getY(), cow.getZ());
+        h.assertTrue(player.isBlocking(), "Shield was not raised");
         h.setBlock(4, 2, 4, Blocks.STONE);
         h.setBlock(4, 3, 4, Blocks.STONE);
         h.runAfterDelay(4, () -> cow.hurt(cow.damageSources().playerAttack(player), 1));
@@ -383,6 +401,8 @@ public class ToothyCowTests {
             if (cow.state() == CowState.RECOVERING) {
                 h.assertTrue(!seen.contains(CowState.BACKING_UP) && seen.contains(CowState.CHARGE_WINDUP)
                         && seen.contains(CowState.CHARGING) && player.getHealth() == 12, "Missing short charge");
+                double speed = player.getDeltaMovement().y;
+                h.assertTrue(speed > 0.78 && speed < 0.82 && player.hurtMarked, "Missing four-block shield launch");
                 h.succeed();
             }
         });

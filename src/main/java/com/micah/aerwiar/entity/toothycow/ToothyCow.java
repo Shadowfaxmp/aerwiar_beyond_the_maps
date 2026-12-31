@@ -290,13 +290,16 @@ public final class ToothyCow extends PathfinderMob implements GeoEntity {
                 var herd = behavior.herd();
                 if (isAlive() && behavior.targeting().retaliate()) provoke(attacker, false);
                 // Only actual damage may alert neighbours. Joining a fight never sends another alert.
-                if (herd.alertsEnabled() && tickCount >= nextHerdAlert) {
-                    nextHerdAlert = tickCount + herd.alertCooldownTicks();
+                boolean playerAttack = attacker instanceof Player;
+                if (herd.alertsEnabled() && (playerAttack || tickCount >= nextHerdAlert)) {
+                    if (!playerAttack) nextHerdAlert = tickCount + herd.alertCooldownTicks();
                     double radius = herd.alertRadiusBlocks();
                     double chance = difficulty.aggressionChance(herd.alertChance());
                     for (ToothyCow other : level().getEntitiesOfClass(ToothyCow.class, getBoundingBox().inflate(radius))) {
-                        if (other != this && other.isAlive() && other.getTarget() == null && distanceTo(other) <= radius
-                                && random.nextFloat() < chance && other.hasLineOfSight(this)) {
+                        if (other == this || !other.isAlive() || distanceTo(other) > radius) continue;
+                        if (playerAttack) {
+                            other.provoke(attacker, false);
+                        } else if (other.getTarget() == null && random.nextFloat() < chance && other.hasLineOfSight(this)) {
                             other.provoke(attacker, true);
                         }
                     }

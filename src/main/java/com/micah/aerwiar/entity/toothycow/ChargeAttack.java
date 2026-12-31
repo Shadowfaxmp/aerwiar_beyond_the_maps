@@ -1,13 +1,18 @@
 package com.micah.aerwiar.entity.toothycow;
 
+import com.micah.aerwiar.Aerwiar;
 import com.micah.aerwiar.config.DifficultyConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
@@ -19,8 +24,11 @@ import static com.micah.aerwiar.entity.toothycow.CowState.*;
 import static com.micah.aerwiar.entity.toothycow.ToothyCow.config;
 
 final class ChargeAttack {
+    private static final ResourceKey<DamageType> CHARGE_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(Aerwiar.MODID, "toothy_cow_charge"));
     private final ToothyCow cow;
     private int readyAt, launchedAt;
+    private double launchDistance;
     private Vec3 direction;
 
     ChargeAttack(ToothyCow cow) {
@@ -98,9 +106,10 @@ final class ChargeAttack {
             recover(); // Leave CHARGING before damage callbacks. This charge can never hit twice.
             cow.playSound(CowSounds.IMPACT, 1, 0.9F);
             float damage = (float)(charge.damage() * DifficultyConfig.current().damage());
-            boolean hit = target.hurt(cow.damageSources().mobAttack(cow), damage);
+            boolean hit = target.hurt(cow.damageSources().source(CHARGE_DAMAGE, cow), damage);
             if (hit) {
                 if (charge.knockback() > 0) target.knockback(charge.knockback(), -direction.x, -direction.z);
+                launch(target, charge);
                 charge.effect().apply(cow, target);
             }
             return hit;
@@ -119,6 +128,26 @@ final class ChargeAttack {
                     cow.getZ(), 3, 0.23, 0.08, 0.23, 0.035);
         }
         return false;
+    }
+
+    private void launch(LivingEntity target, ToothyCowConfig.Charge charge) {
+        double span = charge.maxRangeBlocks() - charge.minRangeBlocks();
+        double fraction = span > 0 ? Mth.clamp((launchDistance - charge.minRangeBlocks()) / span, 0, 1) : 0;
+        double height = Mth.lerp(fraction, charge.minLaunchHeightBlocks(), charge.maxLaunchHeightBlocks());
+        if (height <= 0) return;
+
+        // Find the lowest initial speed that reaches the requested height under vanilla gravity and drag.
+        double low = 0, high = 3.9; // Maximum velocity sent in a motion packet.
+        for (int i = 0; i < 14; i++) {
+            double speed = (low + high) / 2;
+            double rise = 0;
+            for (double v = speed; v > 0 && rise < height; v = (v - 0.08) * 0.98) rise += v;
+            if (rise < height) low = speed;
+            else high = speed;
+        }
+        Vec3 motion = target.getDeltaMovement();
+        target.setDeltaMovement(motion.x, high, motion.z);
+        target.hurtMarked = true;
     }
 
     /** Use the same bounded heading for the body, horn contact, velocity and knockback. */
@@ -148,7 +177,10 @@ final class ChargeAttack {
         }
         // Finish turning before accelerating. A pivot skips the usual cooldown and long windup.
         if (Math.abs(error) > charge.turnDegreesPerTick()) return false;
-        if (cow.state() == CHARGE_WINDUP) launchedAt = cow.tickCount;
+        if (cow.state() == CHARGE_WINDUP) {
+            launchedAt = cow.tickCount;
+            launchDistance = delta.horizontalDistance();
+        }
         cow.enter(CHARGING);
         return true;
     }

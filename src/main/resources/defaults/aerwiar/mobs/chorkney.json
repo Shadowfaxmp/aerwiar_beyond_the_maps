@@ -8,6 +8,9 @@
   },
   "behavior": {
     "taming_enabled": true,
+    "min_taming_fish": 5,
+    "max_taming_fish": 12,
+    "fish_temptation": {"enabled": true, "walk_multiplier": 0.5, "ponkfin_multiplier": 1.0},
     "ridden_walk_multiplier": 0.5,
     "water_running_enabled": true,
     "water_min_speed": 0.32,

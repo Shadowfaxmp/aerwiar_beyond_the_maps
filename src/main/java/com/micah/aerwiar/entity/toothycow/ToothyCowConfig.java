@@ -36,7 +36,8 @@ public record ToothyCowConfig(MobAttributes attributes, Behavior behavior, Attac
     }
     public record Charge(boolean enabled, float chance, double damage, double minRangeBlocks, double maxRangeBlocks,
                          double maxHeightDifferenceBlocks, boolean openAgainstPlayers, double backstepBlocksPerTick,
-                         int backstepLimitTicks, double speedMultiplier, double knockback, int windupTicks,
+                         int backstepLimitTicks, double speedMultiplier, double knockback,
+                         double minLaunchHeightBlocks, double maxLaunchHeightBlocks, int windupTicks,
                          int minContactTicks, int maxDurationTicks, int cooldownTicks, int recoveryTicks, int blockedRetryTicks,
                          float turnDegreesPerTick, float pivotDegreesPerTick, float pivotAngleDegrees,
                          AttackEffect effect) {
@@ -142,6 +143,8 @@ public record ToothyCowConfig(MobAttributes attributes, Behavior behavior, Attac
         range("attacks.charge.backstep_limit_ticks", c.backstepLimitTicks, 0, 1200);
         range("attacks.charge.speed_multiplier", c.speedMultiplier, 0.01, 10);
         range("attacks.charge.knockback", c.knockback, 0, 10);
+        range("attacks.charge.min_launch_height_blocks", c.minLaunchHeightBlocks, 0, 32);
+        range("attacks.charge.max_launch_height_blocks", c.maxLaunchHeightBlocks, c.minLaunchHeightBlocks, 32);
         range("attacks.charge.windup_ticks", c.windupTicks, 1, 1200);
         range("attacks.charge.min_contact_ticks", c.minContactTicks, 0, 1200);
         if (c.maxDurationTicks != 0) {

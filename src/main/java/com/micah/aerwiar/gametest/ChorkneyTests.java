@@ -50,9 +50,16 @@ public class ChorkneyTests {
         var mob = h.spawn(ModEntities.CHORKNEY.get(), 5, 2, 5);
         mob.setAge(0);
         var hand = InteractionHand.MAIN_HAND;
-        player.setItemInHand(hand, food);
+        player.setItemInHand(hand, new ItemStack(Items.HAY_BLOCK));
         player.interactOn(mob, hand);
-        h.assertTrue(mob.isTamed() && player.getItemInHand(hand).isEmpty(), "Food must tame and be consumed");
+        h.assertTrue(!mob.isTamed() && !player.getItemInHand(hand).isEmpty(), "Hay must not bypass taming");
+        for (int fed = 1; fed <= 12 && !mob.isTamed(); fed++) {
+            player.setItemInHand(hand, food.copy());
+            player.interactOn(mob, hand);
+            h.assertTrue(player.getItemInHand(hand).isEmpty(), "Each feeding should consume one fish");
+            h.assertTrue(fed >= 5 || !mob.isTamed(), "Taming requires at least five fish");
+        }
+        h.assertTrue(mob.isTamed(), "Twelve fish should always tame a Chorkney");
         player.interactOn(mob, hand);
         h.assertTrue(!mob.isVehicle(), "Missing saddle");
         mob.setHealth(mob.getMaxHealth() - 1);
@@ -99,7 +106,7 @@ public class ChorkneyTests {
 
     @GameTest(template = "gametest/pasture")
     public void heldGlide(GameTestHelper h) {
-        var mob = mount(h, new ItemStack(Items.HAY_BLOCK));
+        var mob = mount(h, new ItemStack(Items.COD));
         h.setBlock(5, 5, 5, Blocks.STONE);
         mob.setPos(mob.position().add(0, 4, 0));
         h.runAfterDelay(2, () -> {
@@ -125,7 +132,7 @@ public class ChorkneyTests {
     @GameTest(template = "gametest/pasture")
     public void repeatedAirJumps(GameTestHelper h) {
         h.setBlock(5, 1, 5, Blocks.STONE);
-        var mob = mount(h, new ItemStack(Items.HAY_BLOCK));
+        var mob = mount(h, new ItemStack(Items.COD));
         mob.handleStartJump(100);
         h.assertTrue(mob.motion() == Chorkney.Motion.JUMP_START, "Ground jump");
         var connection = (RiderConnection)((ServerPlayer)mob.getControllingPassenger()).connection;

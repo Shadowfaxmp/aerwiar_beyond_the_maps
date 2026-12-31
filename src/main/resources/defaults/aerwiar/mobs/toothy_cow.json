@@ -106,6 +106,8 @@
       "backstep_limit_ticks": 24,
       "speed_multiplier": 2.3,
       "knockback": 1.15,
+      "min_launch_height_blocks": 4.0,
+      "max_launch_height_blocks": 10.0,
       "windup_ticks": 20,
       "min_contact_ticks": 2,
       "max_duration_ticks": 0,

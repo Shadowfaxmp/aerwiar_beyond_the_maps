@@ -7,7 +7,9 @@ import static com.micah.aerwiar.config.MobSettings.range;
 
 public record ChorkneyConfig(MobAttributes attributes, Behavior behavior, Spawning spawning,
                              Animations animations) implements MobSettings {
-    public record Behavior(boolean tamingEnabled, double riddenWalkMultiplier,
+    public record FishTemptation(boolean enabled, double walkMultiplier, double ponkfinMultiplier) {}
+    public record Behavior(boolean tamingEnabled, int minTamingFish, int maxTamingFish,
+                           FishTemptation fishTemptation, double riddenWalkMultiplier,
                            boolean waterRunningEnabled, double waterMinSpeed,
                            double jumpStrength, boolean airJumpEnabled, double jumpRetention,
                            double minimumBoost, int boostRecoveryTicks, int jumpCooldownTicks,
@@ -21,6 +23,11 @@ public record ChorkneyConfig(MobAttributes attributes, Behavior behavior, Spawni
     @Override public void validate() {
         attributes.validate();
         spawnGroup().validate();
+        range("behavior.min_taming_fish", behavior.minTamingFish(), 1, Integer.MAX_VALUE);
+        range("behavior.max_taming_fish", behavior.maxTamingFish(), behavior.minTamingFish(), Integer.MAX_VALUE);
+        var lure = behavior.fishTemptation();
+        range("behavior.fish_temptation.walk_multiplier", lure.walkMultiplier(), 0.01, 1.99);
+        range("behavior.fish_temptation.ponkfin_multiplier", lure.ponkfinMultiplier(), lure.walkMultiplier() + 0.01, 2);
         range("behavior.ridden_walk_multiplier", behavior.riddenWalkMultiplier(), 0.01, 0.99);
         range("behavior.water_min_speed", behavior.waterMinSpeed(), 0.01, 2);
         range("behavior.jump_strength", behavior.jumpStrength(), 0.1, 2);

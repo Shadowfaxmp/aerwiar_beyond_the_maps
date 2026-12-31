@@ -25,6 +25,14 @@ Use JSON without comments. Missing files and fields receive defaults on startup 
 - Bite `contact_ticks` must be positive and less than `duration_ticks`. The jaw animation follows the contact tick. Charge `max_duration_ticks` counts from launch through pivots. Zero keeps the original unlimited rush. Set `enabled` to false or `chance` to zero to disable an attack.
 - `spawning.group.weight` is a relative biome weight. Elevation limits are inclusive. Biome tags select habitats, and Minecraft loot tables control drops.
 
+## Toothy Cow
+
+Hitting one cow alerts every eligible cow within `behavior.herd.alert_radius_blocks` (12 blocks by default). They immediately target the attacking player, even if already fighting. Alerts do not spread from cow to cow. Disable `alerts_enabled` to stop herd retaliation. The alert chance and cooldown apply only to attacks by other mobs.
+
+Charges deal 8 damage on Normal through a raised shield. The horizontal distance to the target when the rush starts sets the throw height. At 5 blocks or less the throw is 4 blocks high, increasing to 10 blocks at 14 blocks of range. Under `attacks.charge`, adjust `min_launch_height_blocks` and `max_launch_height_blocks` or set both to zero to disable the toss. Horizontal knockback is separate.
+
+Rebuild and restart to install the charge damage type. After that, run `/aerwiar reload` to apply these settings to existing cows without respawning them.
+
 ## Skreean Armadiller
 
 Use the spiral shell spawn egg or `/summon aerwiar:skreean_armadiller`. Groups of 1?3 spawn in plains, savannas and forests. On Normal an armadiller has 12 health. Players and hostile mobs within 5 blocks cause it to curl up. Spectators are ignored. The shell blocks damage except the void and `/kill`, and stays closed even after threats leave or the world reloads.
@@ -43,8 +51,9 @@ Rebuild and restart to install. Edit `config/aerwiar/mobs/ponkfin.json` using th
 
 ## Chorkney
 
-Use `/summon aerwiar:chorkney` or the Chorkney Spawn Egg. Feed one Ponkfin or hay bale to tame it. Either food also heals injured Chorkneys and helps babies grow. Use a saddle on a tame adult, then interact empty-handed to ride. Sneak and interact to access the saddle inventory. On Normal, all Chorkneys have 26 health and a fixed movement speed of 0.42.
+Use `/summon aerwiar:chorkney` or the Chorkney Spawn Egg. Feed it 5 to 12 fish to tame it. Ordinary fish and Ponkfin count together. Each Chorkney rolls its requirement on the first fish and saves progress across world reloads. Changes to `behavior.min_taming_fish` and `behavior.max_taming_fish` apply after `/aerwiar reload` to Chorkneys that have not started taming. After taming, Ponkfin and hay bales heal injured Chorkneys and help babies grow. Use a saddle on a tame adult, then interact empty-handed to ride. Sneak and interact to access the saddle inventory. On Normal, all Chorkneys have 26 health and a fixed movement speed of 0.42.
 
+- Hold fish in either hand within 10 blocks to attract an unridden Chorkney. It walks toward ordinary fish and runs toward Ponkfin. Adjust the speed multipliers or disable the lure under `behavior.fish_temptation`.
 - Move forward to walk at half speed. Sprint while moving forward to run at full speed. Adjust `behavior.ridden_walk_multiplier` to change the walking fraction (0.01 to 0.99).
 - Sprint forward onto open water. Ending the sprint, releasing forward or slowing below 0.32 blocks per tick in water ejects the rider and leaves the saddle equipped.
 - Tap jump to launch and tap again for unlimited air jumps. Wait for the current flap to finish before jumping again. Earlier presses give no lift and spend no boost. The horse jump bar shows the next jump's lift. Each jump leaves 72% of the current boost, down to 18%. After a 6-tick cooldown, boost recovers by 2.5 percentage points per tick. Landing restores full boost immediately.
