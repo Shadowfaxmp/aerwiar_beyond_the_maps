@@ -33,7 +33,7 @@ record ConfiguredSpawns(HolderSet<Biome> biomes, EntityType<?> entity) implement
     public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
         if (phase != Phase.ADD || !biomes.contains(biome)) return;
         var id = BuiltInRegistries.ENTITY_TYPE.getKey(entity);
-        var group = MobConfigs.spawnGroup(id.getPath());
+        var group = MobConfigs.spawnGroup(id.getPath(), biome);
         if (!id.getNamespace().equals(Aerwiar.MODID) || group == null) {
             Aerwiar.LOGGER.error("Missing Aerwiar spawn settings for {}", id);
             return;

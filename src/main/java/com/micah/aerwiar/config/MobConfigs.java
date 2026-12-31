@@ -7,6 +7,7 @@ import com.micah.aerwiar.entity.rockroach.RockroachConfig;
 import com.micah.aerwiar.entity.chorkney.ChorkneyConfig;
 import com.micah.aerwiar.entity.ponkfin.PonkfinConfig;
 import com.micah.aerwiar.entity.armadiller.ArmadillerConfig;
+import com.micah.aerwiar.entity.waxter.WaxterConfig;
 import com.micah.aerwiar.entity.thwap.ThwapConfig;
 import com.micah.aerwiar.entity.toothycow.ToothyCowConfig;
 import java.io.IOException;
@@ -15,6 +16,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.IEventBus;
@@ -34,6 +37,7 @@ public final class MobConfigs {
             register("chorkney", ChorkneyConfig.class);
     public static final MobConfigFile<PonkfinConfig> PONKFIN = register("ponkfin", PonkfinConfig.class);
     public static final MobConfigFile<ArmadillerConfig> ARMADILLER = register("skreean_armadiller", ArmadillerConfig.class);
+    public static final MobConfigFile<WaxterConfig> WAXTER = register("waxter", WaxterConfig.class);
     public static final MobConfigFile<ThwapConfig> GARDEN_THWAP =
             register("garden_thwap", ThwapConfig.class);
     public static final MobConfigFile<RockroachConfig> GARGON_ROCKROACH =
@@ -50,9 +54,9 @@ public final class MobConfigs {
     }
 
     @Nullable
-    static MobSettings.SpawnGroup spawnGroup(String id) {
+    static MobSettings.SpawnGroup spawnGroup(String id, Holder<Biome> biome) {
         var file = FILES.get(id);
-        return file == null ? null : file.get().spawnGroup();
+        return file == null ? null : file.get().spawnGroup(biome);
     }
 
     public static void init(IEventBus bus, ModContainer container) {

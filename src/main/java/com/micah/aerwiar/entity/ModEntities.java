@@ -9,6 +9,7 @@ import com.micah.aerwiar.entity.rockroach.GargonRockroach;
 import com.micah.aerwiar.entity.chorkney.Chorkney;
 import com.micah.aerwiar.entity.ponkfin.Ponkfin;
 import com.micah.aerwiar.entity.armadiller.Armadiller;
+import com.micah.aerwiar.entity.waxter.Waxter;
 import com.micah.aerwiar.entity.thwap.GardenThwap;
 import com.micah.aerwiar.entity.thwap.ThrownTotato;
 import com.micah.aerwiar.entity.toothycow.ToothyCow;
@@ -51,6 +52,13 @@ public final class ModEntities {
     public static final DeferredItem<DeferredSpawnEggItem> ARMADILLER_EGG =
             Aerwiar.ITEMS.register("skreean_armadiller_spawn_egg",
                     () -> new DeferredSpawnEggItem(ARMADILLER, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Waxter>> WAXTER =
+            TYPES.register("waxter", id -> EntityType.Builder.of(Waxter::new, MobCategory.CREATURE)
+                    .sized(0.45F, 0.65F).eyeHeight(0.38F).clientTrackingRange(8).build(id.toString()));
+    public static final DeferredItem<DeferredSpawnEggItem> WAXTER_EGG =
+            Aerwiar.ITEMS.register("waxter_spawn_egg",
+                    () -> new DeferredSpawnEggItem(WAXTER, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Chorkney>> CHORKNEY =
             TYPES.register("chorkney", id -> EntityType.Builder.of(Chorkney::new, MobCategory.CREATURE)
@@ -120,6 +128,7 @@ public final class ModEntities {
         event.put(GARGON_ROCKROACH.get(), GargonRockroach.createAttributes().build());
         event.put(PONKFIN.get(), Ponkfin.createAttributes().build());
         event.put(ARMADILLER.get(), Armadiller.createAttributes().build());
+        event.put(WAXTER.get(), Waxter.createAttributes().build());
         event.put(CHORKNEY.get(), Chorkney.createAttributes().build());
         event.put(GARDEN_THWAP.get(), GardenThwap.createAttributes().build());
     }
@@ -131,6 +140,8 @@ public final class ModEntities {
                 Ponkfin::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ARMADILLER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Armadiller::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(WAXTER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Waxter::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(CHORKNEY.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Chorkney::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(GARDEN_THWAP.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

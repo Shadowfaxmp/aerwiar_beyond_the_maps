@@ -88,6 +88,7 @@ public class Aerwiar {
                 output.accept(ModEntities.GARGON_ROCKROACH_EGG.get());
                 output.accept(ModEntities.PONKFIN_EGG.get());
                 output.accept(ModEntities.ARMADILLER_EGG.get());
+                output.accept(ModEntities.WAXTER_EGG.get());
                 output.accept(PONKFIN.get());
                 output.accept(ARMADILLER_MEAT.get());
                 output.accept(ModEntities.CHORKNEY_EGG.get());
@@ -121,6 +122,7 @@ public class Aerwiar {
             event.accept(ModEntities.GARGON_ROCKROACH_EGG);
             event.accept(ModEntities.PONKFIN_EGG);
             event.accept(ModEntities.ARMADILLER_EGG);
+            event.accept(ModEntities.WAXTER_EGG);
             event.accept(ModEntities.CHORKNEY_EGG);
             event.accept(ModEntities.GARDEN_THWAP_EGG);
             event.accept(ModEntities.FANG_EGG);

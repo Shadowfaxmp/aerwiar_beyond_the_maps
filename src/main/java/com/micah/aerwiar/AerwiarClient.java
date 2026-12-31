@@ -8,6 +8,7 @@ import com.micah.aerwiar.entity.fang.client.SpearRenderer;
 import com.micah.aerwiar.entity.rockroach.client.RockroachRenderer;
 import com.micah.aerwiar.entity.ponkfin.client.PonkfinRenderer;
 import com.micah.aerwiar.entity.armadiller.client.ArmadillerRenderer;
+import com.micah.aerwiar.entity.waxter.client.WaxterRenderer;
 import com.micah.aerwiar.entity.chorkney.client.ChorkneyRenderer;
 import com.micah.aerwiar.entity.chorkney.client.ChorkneyInput;
 import net.neoforged.neoforge.common.NeoForge;
@@ -55,6 +56,7 @@ public class AerwiarClient {
         event.registerEntityRenderer(ModEntities.GARGON_ROCKROACH.get(), RockroachRenderer::new);
         event.registerEntityRenderer(ModEntities.PONKFIN.get(), PonkfinRenderer::new);
         event.registerEntityRenderer(ModEntities.ARMADILLER.get(), ArmadillerRenderer::new);
+        event.registerEntityRenderer(ModEntities.WAXTER.get(), WaxterRenderer::new);
         event.registerEntityRenderer(ModEntities.CHORKNEY.get(), ChorkneyRenderer::new);
         event.registerEntityRenderer(ModEntities.GARDEN_THWAP.get(), ThwapRenderer::new);
         event.registerEntityRenderer(ModEntities.THROWN_TOTATO.get(), ThrownItemRenderer::new);

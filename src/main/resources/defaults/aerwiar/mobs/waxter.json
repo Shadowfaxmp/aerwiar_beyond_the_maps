@@ -1,0 +1,29 @@
+{
+  "attributes": {
+    "max_health": 8,
+    "armor": 0,
+    "movement_speed": 0.22,
+    "knockback_resistance": 0,
+    "follow_range_blocks": 16
+  },
+  "behavior": {
+    "wander_enabled": true,
+    "wander_speed": 0.85,
+    "flee_enabled": true,
+    "flee_speed": 1.6,
+    "flee_radius_blocks": 10,
+    "flee_ticks": 40,
+    "hide_enabled": true
+  },
+  "spawning": {
+    "group": { "enabled": true, "weight": 8, "min_group_size": 4, "max_group_size": 4 },
+    "mushroom_group": { "enabled": true, "weight": 40, "min_group_size": 5, "max_group_size": 8 }
+  },
+  "animations": {
+    "walk_speed": 1,
+    "run_speed": 1,
+    "hurt_ticks": 5,
+    "hide_ticks": 3,
+    "pop_up_ticks": 8
+  }
+}

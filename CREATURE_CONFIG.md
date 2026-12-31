@@ -33,6 +33,14 @@ Charges deal 8 damage on Normal through a raised shield. The horizontal distance
 
 Rebuild and restart to install the charge damage type. After that, run `/aerwiar reload` to apply these settings to existing cows without respawning them.
 
+## Waxter
+
+Use the Waxter Spawn Egg or `/summon aerwiar:waxter`. On Normal, Waxters have 8 health and drop 1 to 3 red mushrooms. A hit makes them flee for 40 ticks. If they can still see the attacker, they disguise themselves on blocks that support mushrooms, including dirt, mycelium, logs, bedrock and stone. Light level doesn't matter. They emerge when they lose sight of the attacker or lose suitable footing. Another hit breaks the disguise and restarts the escape. Toggle wandering, fleeing and hiding independently under `behavior`. Older files can keep `behavior.hidden_ticks`, which is now ignored.
+
+Groups of four spawn in plains, sunflower plains and meadows with weight 8. Mushroom Fields use `spawning.mushroom_group` with weight 40 and groups of 5 to 8. Waxters need bright grass or mycelium.
+
+Rebuild and restart to install. Edit `config/aerwiar/mobs/waxter.json` using the [defaults](src/main/resources/defaults/aerwiar/mobs/waxter.json) and run `/aerwiar reload`. Existing Waxters update without respawning. Active timers retain their deadlines. Restart the server or reopen the world after changing group sizes, weights or biome tags.
+
 ## Skreean Armadiller
 
 Use the spiral shell spawn egg or `/summon aerwiar:skreean_armadiller`. Groups of 1?3 spawn in plains, savannas and forests. On Normal an armadiller has 12 health. Players and hostile mobs within 5 blocks cause it to curl up. Spectators are ignored. The shell blocks damage except the void and `/kill`, and stays closed even after threats leave or the world reloads.
